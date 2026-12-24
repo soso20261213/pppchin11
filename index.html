@@ -855,7 +855,7 @@ function xianSha256(input){
 </script>
 
 <header>
-  <div class="header-top"><div class="ht-left"><img class="ht-icon" src="icon-192-v3.png" alt="朱三丸記"><span class="ht-title">朱三丸記</span><span class="ht-ver">v4</span><img class="ht-dogs" src="dogs-header.png?v=2" alt="三隻狗狗"></div><div class="ht-actions"><button type="button" class="ht-btn" data-action="export-ics" title="匯出或分享 Google 日曆 (.ics)">📅 日曆</button><button type="button" class="ht-btn ht-btn-primary" data-action="export-backup">📤 匯出</button><label class="ht-btn">📥 匯入<input type="file" id="topBackupFileInput" accept=".json,application/json" style="display:none"></label></div></div>
+  <div class="header-top"><div class="ht-left"><img class="ht-icon" src="icon-192-v3.png" alt="朱三丸記"><span class="ht-title">朱三丸記</span><span class="ht-ver">v5</span><img class="ht-dogs" src="dogs-header.png?v=2" alt="三隻狗狗"></div><div class="ht-actions"><button type="button" class="ht-btn" data-action="export-ics" title="匯出或分享 Google 日曆 (.ics)">📅 日曆</button><button type="button" class="ht-btn ht-btn-primary" data-action="export-backup">📤 匯出</button><label class="ht-btn">📥 匯入<input type="file" id="topBackupFileInput" accept=".json,application/json" style="display:none"></label></div></div>
   <nav aria-label="主要功能" id="tabs"></nav>
 </header>
 <main id="app"></main>
@@ -10164,6 +10164,68 @@ function applyParsedLedgerToTarget(targetId,rawText){
   }
   return parsed;
 }
+var ledgerParseTimer=null;
+function syncLedgerLiveDom(scopeEl,actionPrefix,stateObj,ids,typeChanged){
+  if(!scopeEl)return;
+  var tBtns=scopeEl.querySelectorAll('button[data-action="'+actionPrefix+'-type"]');
+  for(var i=0;i<tBtns.length;i++){
+    var bv=tBtns[i].getAttribute("data-value");
+    tBtns[i].setAttribute("aria-pressed",(bv==="income"?stateObj.type==="income":stateObj.type!=="income")?"true":"false");
+  }
+  var catsBox=scopeEl.querySelector(".ledger-cats");
+  if(catsBox){
+    if(typeChanged){
+      var list=LEDGER_CATS[stateObj.type]||LEDGER_CATS.expense;
+      catsBox.innerHTML=list.map(function(c){
+        return '<button type="button" data-action="'+actionPrefix+'-cat" data-value="'+esc(c)+'" aria-pressed="'+(stateObj.cat===c)+'">'+esc(c)+'</button>';
+      }).join("");
+    }else{
+      var cBtns=catsBox.querySelectorAll('button[data-action="'+actionPrefix+'-cat"]');
+      for(var j=0;j<cBtns.length;j++){
+        cBtns[j].setAttribute("aria-pressed",cBtns[j].getAttribute("data-value")===stateObj.cat?"true":"false");
+      }
+    }
+  }
+  var elAmt=document.getElementById(ids.amount),elDate=document.getElementById(ids.date),elItem=document.getElementById(ids.item);
+  if(elAmt)elAmt.value=stateObj.amount||"";
+  if(elDate)elDate.value=stateObj.date||TODAY;
+  if(elItem)elItem.value=stateObj.item||"";
+}
+function autoParseLedgerLive(targetId,rawText){
+  var txt=(rawText||"").trim();
+  if(!txt){setVoiceStatus(targetId,"",false);return;}
+  var parsed=parseSpokenLedger(txt,TODAY);
+  if(!parsed)return;
+  var inp=document.getElementById(targetId);
+  if(targetId==="ledgerVoiceInput"&&state.ledgerVoice){
+    var lv=state.ledgerVoice,oldT=lv.type;
+    if(!lv.manualType)lv.type=parsed.type;
+    if(!lv.manualDate)lv.date=parsed.date;
+    if(!lv.manualCat)lv.cat=parsed.cat;
+    if(parsed.amount!=="")lv.amount=String(parsed.amount);
+    if(parsed.item)lv.item=parsed.item;
+    var lvScope=inp&&inp.closest?inp.closest(".favsheet"):document;
+    syncLedgerLiveDom(lvScope,"lv",lv,{amount:"lvAmount",date:"lvDate",item:"lvItem"},oldT!==lv.type);
+    var mLv="✅ 已自動解析："+(lv.type==="income"?"收入":"支出")+"・"+lv.cat+(lv.amount?"・"+fmtMoney(lv.amount):"（請補填金額）")+(lv.item?"（"+lv.item+"）":"")+"・"+(lv.date===TODAY?"今天":lv.date);
+    setVoiceStatus(targetId,mLv,!lv.amount);
+  }else if(targetId==="ledgerInlineInput"){
+    var lf=state.ledgerForm,oldT2=lf.type;
+    lf.type=parsed.type;
+    lf.date=parsed.date;
+    lf.cat=parsed.cat;
+    if(parsed.amount!=="")lf.amount=String(parsed.amount);
+    if(parsed.item)lf.item=parsed.item;
+    var lfScope=inp&&inp.closest?inp.closest('section[aria-label="快速記帳"]'):document;
+    syncLedgerLiveDom(lfScope,"lf",lf,{amount:"lfAmount",date:"lfDate",item:"lfItem"},oldT2!==lf.type);
+    var mLf="✅ 已自動解析："+(lf.type==="income"?"收入":"支出")+"・"+lf.cat+(lf.amount?"・"+fmtMoney(lf.amount):"（請補填金額）")+(lf.item?"（"+lf.item+"）":"")+"・"+(lf.date===TODAY?"今天":lf.date);
+    setVoiceStatus(targetId,mLf,!lf.amount);
+  }
+}
+function scheduleLedgerAutoParse(targetId,val,delay){
+  if(ledgerParseTimer){clearTimeout(ledgerParseTimer);ledgerParseTimer=null;}
+  if(delay<=0){autoParseLedgerLive(targetId,val);return;}
+  ledgerParseTimer=setTimeout(function(){ledgerParseTimer=null;autoParseLedgerLive(targetId,val);},delay);
+}
 function stopVoiceInput(){
   if(voiceSilenceTimer){clearTimeout(voiceSilenceTimer);voiceSilenceTimer=null;}
   if(voiceRec){
@@ -10932,7 +10994,7 @@ function ledgerVoiceSheetHtml(){
     '<button type="button" data-action="lv-tpl" data-tpl="全聯買菜 350元">🛒 全聯 350</button>'+
     '<button type="button" data-action="lv-tpl" data-tpl="收入薪資 40000元">💰 收入薪資</button>'+
     '</div>'+
-    '<textarea id="ledgerVoiceInput" rows="2" maxlength="300" placeholder="按下方「🎤 語音輸入」開始講話，或打完按「✨ 自動解析」…">'+esc(lv.text||"")+'</textarea>'+
+    '<textarea id="ledgerVoiceInput" rows="2" maxlength="300" placeholder="打字或按下方「🎤 語音輸入」，會自動解析填入下方欄位…">'+esc(lv.text||"")+'</textarea>'+
     '<div class="notebtns" style="margin-top:6px">'+
     '<button type="button" id="ledgerVoiceMicBtn" class="voicebtn" data-action="voice-input" data-target="ledgerVoiceInput" data-label="🎤 語音輸入">🎤 語音輸入</button>'+
     '<button type="button" data-action="lv-parse">✨ 自動解析填入</button>'+
@@ -12884,7 +12946,7 @@ function ledgerTabHtml(){
     '<div class="cal-head" style="margin-bottom:4px"><h2 style="margin:0">'+(lf.id?"✏️ 修改記帳":"✍️ 快速記帳")+'</h2>'+
     '<button type="button" class="notecapsule" data-action="toggle-ledger-help" aria-expanded="'+(!!state.ledgerHelpOpen)+'">ⓘ 語音範例</button></div>'+
     (state.ledgerHelpOpen?'<p class="small dim" style="margin:4px 0 8px">按「🎤 語音輸入」直接說一句話，例如：「早餐蛋餅奶茶 85 元」、「昨天全家咖啡 120」、「12月20日加油一千塊」、「發薪水四萬五」。說完會自動填入分類、金額、日期與品項，確認後按儲存即可！</p>':'')+
-    '<textarea id="ledgerInlineInput" rows="2" maxlength="300" placeholder="按「🎤 語音輸入」說一句話，例如：午餐便當 120 元（或直接填下方欄位）…">'+esc(lf.raw||"")+'</textarea>'+
+    '<textarea id="ledgerInlineInput" rows="2" maxlength="300" placeholder="打字或按「🎤 語音輸入」，例：午餐便當 120 元（會自動解析填入下方欄位）…">'+esc(lf.raw||"")+'</textarea>'+
     '<div class="notebtns" style="margin-top:6px">'+
     voiceBtnHtml("ledgerInlineInput","🎤 語音輸入")+
     '<button type="button" data-action="ledger-inline-parse">✨ 自動解析填入</button>'+
@@ -14465,15 +14527,23 @@ document.addEventListener("visibilitychange",function(){if(document.hidden){stop
 window.addEventListener("pagehide",collapseSchedSettings);
 /* 打到一半的內容隨時記住，畫面重畫或切到別的 App 都不會不見 */
 document.addEventListener("compositionstart",function(e){
-  if(e.target&&e.target.id==="ledgerSearchInput")state.ledgerComposing=true;
+  if(!e.target)return;
+  if(e.target.id==="ledgerSearchInput")state.ledgerComposing=true;
+  if(e.target.id==="ledgerInlineInput"||e.target.id==="ledgerVoiceInput")state.ledgerInputComposing=true;
 });
 document.addEventListener("compositionend",function(e){
-  if(e.target&&e.target.id==="ledgerSearchInput"){
+  if(!e.target)return;
+  if(e.target.id==="ledgerSearchInput"){
     state.ledgerComposing=false;
     state.ledgerSearch=e.target.value;
     render();
     var el=document.getElementById("ledgerSearchInput");
     if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}
+  }else if(e.target.id==="ledgerInlineInput"||e.target.id==="ledgerVoiceInput"){
+    state.ledgerInputComposing=false;
+    if(e.target.id==="ledgerVoiceInput"&&state.ledgerVoice)state.ledgerVoice.text=e.target.value;
+    else if(e.target.id==="ledgerInlineInput")state.ledgerForm.raw=e.target.value;
+    scheduleLedgerAutoParse(e.target.id,e.target.value,0);
   }
 });
 document.addEventListener("input",function(e){
@@ -14481,10 +14551,16 @@ document.addEventListener("input",function(e){
   if(t.id==="noteInput")state.noteDraft=t.value;
   else if(t.id==="schedDayNote")state.schedNoteDraft=t.value;
   else if(t.id==="voiceQuickInput"&&state.voiceQuick)state.voiceQuick.text=t.value;
-  else if(t.id==="ledgerVoiceInput"&&state.ledgerVoice)state.ledgerVoice.text=t.value;
+  else if(t.id==="ledgerVoiceInput"&&state.ledgerVoice){
+    state.ledgerVoice.text=t.value;
+    if(!state.ledgerInputComposing)scheduleLedgerAutoParse(t.id,t.value,250);
+  }
   else if(t.id==="lvAmount"&&state.ledgerVoice)state.ledgerVoice.amount=t.value;
   else if(t.id==="lvItem"&&state.ledgerVoice)state.ledgerVoice.item=t.value;
-  else if(t.id==="ledgerInlineInput")state.ledgerForm.raw=t.value;
+  else if(t.id==="ledgerInlineInput"){
+    state.ledgerForm.raw=t.value;
+    if(!state.ledgerInputComposing)scheduleLedgerAutoParse(t.id,t.value,250);
+  }
   else if(t.id==="lfAmount")state.ledgerForm.amount=t.value;
   else if(t.id==="lfItem")state.ledgerForm.item=t.value;
   else if(t.id==="ledgerSearchInput"){

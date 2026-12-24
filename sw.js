@@ -1,6 +1,6 @@
 // 同網域的 App 共用快取空間：只清自己前綴的舊快取，不動其他 App
 const PREFIX="zhusan-wanji-";
-const CACHE="zhusan-wanji-v4";
+const CACHE="zhusan-wanji-v5";
 const ASSETS=["./","./index.html","./manifest.webmanifest?v=3","./icon-192-v3.png","./icon-512-v3.png","./apple-touch-icon-v3.png","./dogs-header.png?v=2"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
