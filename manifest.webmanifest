@@ -1,0 +1,31 @@
+{
+  "name": "朱三丸記",
+  "short_name": "朱三丸記",
+  "lang": "zh-Hant",
+  "description": "朱三丸記：語音記帳、記事、台灣國定假日與寒暑假月曆",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#127636",
+  "theme_color": "#127636",
+  "icons": [
+    {
+      "src": "icon-192-v53.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512-v53.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "apple-touch-icon-v53.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
