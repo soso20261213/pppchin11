@@ -858,7 +858,7 @@ function xianSha256(input){
 </script>
 
 <header>
-  <div class="header-top"><div class="ht-left"><img class="ht-icon" src="icon-192-v6.png" alt="錢用不丸"><span class="ht-title">錢用不丸</span><span class="ht-ver">v19</span><img class="ht-dogs" src="dogs-header.png?v=2" alt="三隻狗狗"></div><div class="ht-actions"><button type="button" class="ht-btn" data-action="export-ics" title="匯出或分享 Google 日曆 (.ics)">📅 日曆</button><button type="button" class="ht-btn ht-btn-primary" data-action="export-backup">📤 匯出</button><label class="ht-btn">📥 匯入<input type="file" id="topBackupFileInput" accept=".json,application/json" style="display:none"></label></div></div>
+  <div class="header-top"><div class="ht-left"><img class="ht-icon" src="icon-192-v6.png" alt="錢用不丸"><span class="ht-title">錢用不丸</span><span class="ht-ver">v20</span><img class="ht-dogs" src="dogs-header.png?v=2" alt="三隻狗狗"></div><div class="ht-actions"><button type="button" class="ht-btn" data-action="export-ics" title="匯出或分享 Google 日曆 (.ics)">📅 日曆</button><button type="button" class="ht-btn ht-btn-primary" data-action="export-backup">📤 匯出</button><label class="ht-btn">📥 匯入<input type="file" id="topBackupFileInput" accept=".json,application/json" style="display:none"></label></div></div>
   <nav aria-label="主要功能" id="tabs"></nav>
 </header>
 <main id="app"></main>
@@ -10244,8 +10244,36 @@ function stopVoiceInput(){
 }
 function toggleVoiceInput(targetId,btn){
   if(voiceRec&&voiceTargetId===targetId){
-    stopVoiceInput();
-    setVoiceStatus(targetId,"已停止語音收音，確認文字無誤即可按儲存。",false);
+    var stoppingRec=voiceRec;
+    if(voiceSilenceTimer){clearTimeout(voiceSilenceTimer);voiceSilenceTimer=null;}
+    voiceRec=null;
+    if(voiceBtnEl){
+      voiceBtnEl.classList.remove("listening");
+      voiceBtnEl.textContent=voiceBtnEl.getAttribute("data-label")||"🎤 語音輸入";
+      voiceBtnEl=null;
+    }
+    voiceTargetId="";
+    var curEl=document.getElementById(targetId);
+    var curVal=curEl?(curEl.value||"").trim():"";
+    var isLedgerTarget=(targetId==="ledgerVoiceInput"||targetId==="ledgerInlineInput");
+    if(isLedgerTarget&&curVal){
+      syncVoiceDraft(targetId,curEl.value);
+      if(!applyParsedLedgerToTarget(targetId,curVal)){
+        setVoiceStatus(targetId,"已停止語音收音，確認文字無誤即可按儲存。",false);
+      }
+    }else{
+      setVoiceStatus(targetId,"已停止語音收音，確認文字無誤即可按儲存。",false);
+    }
+    try{
+      if(isLedgerTarget){
+        stoppingRec._manualStopped=true;
+        stoppingRec._parsedText=curVal;
+        stoppingRec.stop();
+      }else{
+        stoppingRec.onresult=null;stoppingRec.onerror=null;stoppingRec.onend=null;
+        stoppingRec.stop();
+      }
+    }catch(e){}
     return;
   }
   stopVoiceInput();
@@ -10278,7 +10306,8 @@ function toggleVoiceInput(targetId,btn){
     setVoiceStatus(targetId,"🔴 正在聽你說話（停頓約 6 秒自動結束，或再按一次停止）…",false);
     armSilenceTimer();
     rec.onresult=function(ev){
-      armSilenceTimer();
+      if(voiceRec!==rec&&!rec._manualStopped)return;
+      if(voiceRec===rec)armSilenceTimer();
       var fin="",inter="";
       for(var i=0;i<ev.results.length;i++){
         var t=(ev.results[i][0]&&ev.results[i][0].transcript)||"";
@@ -10294,6 +10323,7 @@ function toggleVoiceInput(targetId,btn){
       }
     };
     rec.onerror=function(ev){
+      if(rec._manualStopped)return;
       var code=ev&&ev.error?ev.error:"";
       if(code==="aborted")return;
       var msg="語音辨識發生錯誤，請再試一次。";
@@ -10311,11 +10341,14 @@ function toggleVoiceInput(targetId,btn){
         btn.textContent=btn.getAttribute("data-label")||"🎤 語音輸入";
         voiceBtnEl=null;
       }
+      if(voiceRec&&voiceRec!==rec)return;
       var spoke=(finalChunk||lastSpoken||"").trim();if(spoke&&!noteIsBirthday(spoke))spoke=spokenYears(spoke);
       var cur=document.getElementById(targetId);
       if(cur){
         if(spoke){
-          cur.value=prefix+spoke;
+          var nextVal=prefix+spoke;
+          if(rec._manualStopped&&nextVal.trim()===(rec._parsedText||""))return;
+          cur.value=nextVal;
           syncVoiceDraft(targetId,cur.value);
           if(targetId==="ledgerVoiceInput"||targetId==="ledgerInlineInput"){
             applyParsedLedgerToTarget(targetId,cur.value);
