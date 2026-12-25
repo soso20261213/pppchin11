@@ -868,7 +868,7 @@ function xianSha256(input){
 </script>
 
 <header>
-  <div class="header-top"><div class="ht-left"><img class="ht-icon" src="icon-192-v6.png" alt="錢用不丸"><span class="ht-title">錢用不丸</span><span class="ht-ver">v24</span><img class="ht-dogs" src="dogs-header.png?v=2" alt="三隻狗狗"></div><div class="ht-actions"><button type="button" class="ht-btn" data-action="export-ics" title="匯出或分享 Google 日曆 (.ics)">📅 日曆</button><button type="button" class="ht-btn ht-btn-primary" data-action="export-backup">📤 匯出</button><label class="ht-btn">📥 匯入<input type="file" id="topBackupFileInput" accept=".json,application/json" style="display:none"></label></div></div>
+  <div class="header-top"><div class="ht-left"><img class="ht-icon" src="icon-192-v6.png" alt="錢用不丸"><span class="ht-title">錢用不丸</span><span class="ht-ver">v25</span><img class="ht-dogs" src="dogs-header.png?v=2" alt="三隻狗狗"></div><div class="ht-actions"><button type="button" class="ht-btn" data-action="export-ics" title="匯出或分享 Google 日曆 (.ics)">📅 日曆</button><button type="button" class="ht-btn ht-btn-primary" data-action="export-backup">📤 匯出</button><label class="ht-btn">📥 匯入<input type="file" id="topBackupFileInput" accept=".json,application/json" style="display:none"></label></div></div>
   <nav aria-label="主要功能" id="tabs"></nav>
 </header>
 <main id="app"></main>
@@ -11418,8 +11418,12 @@ function datedNotesHtml(){
     }).join("")+'</div></section>';
 }
 function backupCardHtml(){
-  return '<details class="card" open style="padding:12px"><summary style="cursor:pointer;font-weight:700;font-size:16px">📦 資料備份與匯出 Google 日曆</summary>'+
-    '<p class="small dim" style="margin:8px 0 10px">所有記帳與記事都只存在這台裝置裡，換手機或移除重裝前，請先點「匯出 JSON 備份」。想讓手機自動提醒記事，可點「匯出 Google 日曆 (.ics)」再到 Google 日曆網頁版「設定 → 匯入及匯出」匯入（預設前一天早上 9:00 提醒；國曆生日自動每年循環，農曆生日自動算未來 '+BIRTHDAY_LUNAR_YEARS+' 年）。</p>'+
+  return '<details class="card" style="padding:12px"><summary style="cursor:pointer;font-weight:700;font-size:16px">📦 資料備份與匯出 Google 日曆（點開看說明）</summary>'+
+    '<ul class="small dim" style="margin:8px 0 10px;padding-left:20px;line-height:1.7">'+
+    '<li><b>本機儲存</b>：所有記帳與記事僅存於這台裝置，換手機或移除重裝前請先「匯出 JSON 備份」。</li>'+
+    '<li><b>匯入 Google 日曆</b>：點「匯出 Google 日曆 (.ics)」後，到 Google 日曆網頁版「設定 → 匯入及匯出」匯入即可自動提醒。</li>'+
+    '<li><b>提醒與生日</b>：預設前一天 09:00 提醒；國曆生日每年自動循環，農曆生日自動算未來 '+BIRTHDAY_LUNAR_YEARS+' 年。</li>'+
+    '</ul>'+
     '<div class="notebtns" style="flex-wrap:wrap">'+
     '<button type="button" data-action="export-ics" style="background:var(--surface);border-color:var(--accent);color:var(--accent);font-weight:700">📅 匯出 Google 日曆 (.ics)</button>'+
     '<button type="button" data-action="export-backup" style="background:var(--accent);color:var(--on-accent);border-color:var(--accent)">📤 匯出 JSON 備份</button>'+
