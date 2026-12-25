@@ -858,7 +858,7 @@ function xianSha256(input){
 </script>
 
 <header>
-  <div class="header-top"><div class="ht-left"><img class="ht-icon" src="icon-192-v6.png" alt="錢用不丸"><span class="ht-title">錢用不丸</span><span class="ht-ver">v20</span><img class="ht-dogs" src="dogs-header.png?v=2" alt="三隻狗狗"></div><div class="ht-actions"><button type="button" class="ht-btn" data-action="export-ics" title="匯出或分享 Google 日曆 (.ics)">📅 日曆</button><button type="button" class="ht-btn ht-btn-primary" data-action="export-backup">📤 匯出</button><label class="ht-btn">📥 匯入<input type="file" id="topBackupFileInput" accept=".json,application/json" style="display:none"></label></div></div>
+  <div class="header-top"><div class="ht-left"><img class="ht-icon" src="icon-192-v6.png" alt="錢用不丸"><span class="ht-title">錢用不丸</span><span class="ht-ver">v21</span><img class="ht-dogs" src="dogs-header.png?v=2" alt="三隻狗狗"></div><div class="ht-actions"><button type="button" class="ht-btn" data-action="export-ics" title="匯出或分享 Google 日曆 (.ics)">📅 日曆</button><button type="button" class="ht-btn ht-btn-primary" data-action="export-backup">📤 匯出</button><label class="ht-btn">📥 匯入<input type="file" id="topBackupFileInput" accept=".json,application/json" style="display:none"></label></div></div>
   <nav aria-label="主要功能" id="tabs"></nav>
 </header>
 <main id="app"></main>
@@ -11033,7 +11033,6 @@ function ledgerVoiceSheetHtml(){
     '<textarea id="ledgerVoiceInput" rows="2" maxlength="300" placeholder="打字或按下方「🎤 語音輸入」，會自動解析填入下方欄位…">'+esc(lv.text||"")+'</textarea>'+
     '<div class="notebtns" style="margin-top:6px">'+
     '<button type="button" id="ledgerVoiceMicBtn" class="voicebtn" data-action="voice-input" data-target="ledgerVoiceInput" data-label="🎤 語音輸入">🎤 語音輸入</button>'+
-    '<button type="button" data-action="lv-parse">✨ 自動解析填入</button>'+
     '</div>'+
     voiceStatusHtml("ledgerVoiceInput")+
     '<div class="ledger-type-seg">'+
@@ -12985,7 +12984,6 @@ function ledgerTabHtml(){
     '<textarea id="ledgerInlineInput" rows="2" maxlength="300" placeholder="打字或按「🎤 語音輸入」，例：午餐便當 120 元（會自動解析填入下方欄位）…">'+esc(lf.raw||"")+'</textarea>'+
     '<div class="notebtns" style="margin-top:6px">'+
     voiceBtnHtml("ledgerInlineInput","🎤 語音輸入")+
-    '<button type="button" data-action="ledger-inline-parse">✨ 自動解析填入</button>'+
     '</div>'+
     voiceStatusHtml("ledgerInlineInput")+
     '<div class="ledger-type-seg">'+
@@ -15017,15 +15015,6 @@ document.addEventListener("click",function(e){
     applyParsedLedgerToTarget("ledgerVoiceInput",ltpl);
     return;
   }
-  if(a==="lv-parse"&&state.ledgerVoice){
-    var lti=document.getElementById("ledgerVoiceInput");
-    var lraw=lti?lti.value.trim():(state.ledgerVoice.text||"").trim();
-    if(!lraw){setVoiceStatus("ledgerVoiceInput","請先按 🎤 語音輸入或打一句話再解析。",true);return;}
-    state.ledgerVoice.text=lraw;
-    state.ledgerVoice.manualType=false;state.ledgerVoice.manualCat=false;
-    applyParsedLedgerToTarget("ledgerVoiceInput",lraw);
-    return;
-  }
   if(a==="lv-type"&&state.ledgerVoice){
     var nt=val==="income"?"income":"expense";
     state.ledgerVoice.type=nt;state.ledgerVoice.manualType=true;
@@ -15072,14 +15061,6 @@ document.addEventListener("click",function(e){
     state.ledgerView={y:ep[0],m:ep[1]};
     state.ledgerVoice=null;state.ledgerUndo=null;
     render();return;
-  }
-  if(a==="ledger-inline-parse"){
-    var ini=document.getElementById("ledgerInlineInput");
-    var iraw=ini?ini.value.trim():(state.ledgerForm.raw||"").trim();
-    if(!iraw){setVoiceStatus("ledgerInlineInput","請先按 🎤 語音輸入或打一句話再解析。",true);return;}
-    state.ledgerForm.raw=iraw;
-    applyParsedLedgerToTarget("ledgerInlineInput",iraw);
-    return;
   }
   if(a==="lf-type"){
     var lnt=val==="income"?"income":"expense";
