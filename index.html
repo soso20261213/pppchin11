@@ -311,6 +311,9 @@ textarea{width:100%;box-sizing:border-box;border:2px solid var(--input-border);b
 .ledger-cats{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 .ledger-cats button{border:1.5px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;min-height:34px}
 .ledger-cats button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#fff}
+.ledger-cat-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 8px}
+.ledger-cat-bar .cat-cur{font-size:15px;font-weight:700;color:var(--text)}
+.ledger-cat-bar .cat-cur b{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--yi-bg);color:var(--yi-tx);border:1px solid var(--border);margin-left:6px;font-size:14px}
 .ledger-grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 @media(max-width:420px){.ledger-grid2{grid-template-columns:1fr}}
 .ledger-field label{display:block;font-size:14px;font-weight:700;color:var(--dim);margin:0 0 4px}
@@ -865,7 +868,7 @@ function xianSha256(input){
 </script>
 
 <header>
-  <div class="header-top"><div class="ht-left"><img class="ht-icon" src="icon-192-v6.png" alt="錢用不丸"><span class="ht-title">錢用不丸</span><span class="ht-ver">v23</span><img class="ht-dogs" src="dogs-header.png?v=2" alt="三隻狗狗"></div><div class="ht-actions"><button type="button" class="ht-btn" data-action="export-ics" title="匯出或分享 Google 日曆 (.ics)">📅 日曆</button><button type="button" class="ht-btn ht-btn-primary" data-action="export-backup">📤 匯出</button><label class="ht-btn">📥 匯入<input type="file" id="topBackupFileInput" accept=".json,application/json" style="display:none"></label></div></div>
+  <div class="header-top"><div class="ht-left"><img class="ht-icon" src="icon-192-v6.png" alt="錢用不丸"><span class="ht-title">錢用不丸</span><span class="ht-ver">v24</span><img class="ht-dogs" src="dogs-header.png?v=2" alt="三隻狗狗"></div><div class="ht-actions"><button type="button" class="ht-btn" data-action="export-ics" title="匯出或分享 Google 日曆 (.ics)">📅 日曆</button><button type="button" class="ht-btn ht-btn-primary" data-action="export-backup">📤 匯出</button><label class="ht-btn">📥 匯入<input type="file" id="topBackupFileInput" accept=".json,application/json" style="display:none"></label></div></div>
   <nav aria-label="主要功能" id="tabs"></nav>
 </header>
 <main id="app"></main>
@@ -9854,7 +9857,7 @@ var TODAY=todayStr();
 var state={
   tab:"ledger",selected:TODAY,notice:"",bride:"",groom:"",zodiac:"",zodiacYear:Math.min(2030,Math.max(2025,parseYmd(TODAY)[0])),birthYear:"",birthMsg:"",festOpen:false,schedRemindOpen:false,dimujingOpen:false,carOpen:false,ageOpen:false,relExplainOpen:false,liuHaiOpen:false,relTableOpen:false,detailWholeYearOpen:false,detailHaiOpen:false,detailRelOpen:false,schedHelpOpen:false,schedPeopleOpen:false,schedCompanyOpen:false,sourceOpen:false,marrySourceOpen:false,calNoteOpen:false,finderSourceOpen:false,zodiacNoteOpen:false,zodiacDetailSourceOpen:false,homeFavNoteOpen:false,favNoteOpen:false,favYiJiOpen:{},notesNoteOpen:false,schedMonthNoteOpen:false,schedFormNoteOpen:false,termExplain:"",
   favs:loadFavs(),notes:loadNotes(),noteDraft:"",notePhotos:[],editingNoteId:"",pendingFav:null,schedPhotoDraft:null,schedNoteEdit:null,viewPhotoId:"",noteDetail:null,notesFeedOpen:false,notesFeedMode:(function(){try{return localStorage.getItem("zhusan-notes-feed-mode")==="notes"?"notes":"all";}catch(e){return "all";}})(),dayYiJiOpen:false,sched:loadSched(),schedView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),schedEdit:null,unavailEdit:null,onlyWorkEdit:null,timePick:null,schedForm:{id:"",name:"",start:"10:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:false,color:null},
-  ledger:loadLedger(),ledgerView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),ledgerForm:{id:"",type:"expense",date:TODAY,cat:"飲食",amount:"",item:"",raw:""},ledgerVoice:null,ledgerFilterType:"all",ledgerFilterCat:"",ledgerSearch:"",ledgerStatOpen:true,ledgerHelpOpen:false,ledgerUndo:null,ledgerComposing:false,
+  ledger:loadLedger(),ledgerView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),ledgerForm:{id:"",type:"expense",date:TODAY,cat:"飲食",amount:"",item:"",raw:""},ledgerFormCatsOpen:false,ledgerVoice:null,ledgerFilterType:"all",ledgerFilterCat:"",ledgerSearch:"",ledgerStatOpen:true,ledgerHelpOpen:false,ledgerUndo:null,ledgerComposing:false,
   exportPreview:null,calView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),
   finder:{activity:"嫁娶",start:TODAY,end:addDays(TODAY,180),avoid:[],holiday:"any",searched:false}
 };
@@ -10182,6 +10185,8 @@ function syncLedgerLiveDom(scopeEl,actionPrefix,stateObj,ids,typeChanged){
     var bv=tBtns[i].getAttribute("data-value");
     tBtns[i].setAttribute("aria-pressed",(bv==="income"?stateObj.type==="income":stateObj.type!=="income")?"true":"false");
   }
+  var curCatEl=scopeEl.querySelector(".ledger-cat-cur");
+  if(curCatEl)curCatEl.textContent=stateObj.cat||"";
   var catsBox=scopeEl.querySelector(".ledger-cats");
   if(catsBox){
     if(typeChanged){
@@ -11061,10 +11066,11 @@ function ledgerVoiceSheetHtml(){
     '<button type="button" class="exp" data-action="lv-type" data-value="expense" aria-pressed="'+(lv.type!=="income")+'">支出</button>'+
     '<button type="button" class="inc" data-action="lv-type" data-value="income" aria-pressed="'+(lv.type==="income")+'">收入</button>'+
     '</div>'+
-    '<label style="margin:8px 0 4px;font-size:15px">分類</label>'+
-    '<div class="ledger-cats">'+cats.map(function(c){
+    '<div class="ledger-cat-bar"><span class="cat-cur">分類<b class="ledger-cat-cur">'+esc(lv.cat||"飲食")+'</b></span>'+
+    '<button type="button" class="festtoggle" data-action="lv-toggle-cats" aria-expanded="'+(!!lv.catsOpen)+'">'+(lv.catsOpen?"收合 ▴":"手動選分類 ▾")+'</button></div>'+
+    (lv.catsOpen?'<div class="ledger-cats">'+cats.map(function(c){
       return '<button type="button" data-action="lv-cat" data-value="'+esc(c)+'" aria-pressed="'+(lv.cat===c)+'">'+esc(c)+'</button>';
-    }).join("")+'</div>'+
+    }).join("")+'</div>':"")+
     '<div class="ledger-grid2">'+
     '<div class="ledger-field"><label for="lvAmount">金額（元）</label><input type="number" id="lvAmount" inputmode="decimal" min="0" step="any" placeholder="例：85" value="'+esc(lv.amount||"")+'"></div>'+
     '<div class="ledger-field"><label for="lvDate">日期</label><input type="date" id="lvDate" value="'+esc(lv.date||TODAY)+'"></div>'+
@@ -13016,9 +13022,11 @@ function ledgerTabHtml(){
     '<button type="button" class="exp" data-action="lf-type" data-value="expense" aria-pressed="'+(lf.type!=="income")+'">支出</button>'+
     '<button type="button" class="inc" data-action="lf-type" data-value="income" aria-pressed="'+(lf.type==="income")+'">收入</button>'+
     '</div>'+
-    '<div class="ledger-cats">'+formCats.map(function(c){
+    '<div class="ledger-cat-bar"><span class="cat-cur">分類<b class="ledger-cat-cur">'+esc(lf.cat||"飲食")+'</b></span>'+
+    '<button type="button" class="festtoggle" data-action="lf-toggle-cats" aria-expanded="'+(!!state.ledgerFormCatsOpen)+'">'+(state.ledgerFormCatsOpen?"收合 ▴":"手動選分類 ▾")+'</button></div>'+
+    (state.ledgerFormCatsOpen?'<div class="ledger-cats">'+formCats.map(function(c){
       return '<button type="button" data-action="lf-cat" data-value="'+esc(c)+'" aria-pressed="'+(lf.cat===c)+'">'+esc(c)+'</button>';
-    }).join("")+'</div>'+
+    }).join("")+'</div>':"")+
     '<div class="ledger-grid2">'+
     '<div class="ledger-field"><label for="lfAmount">金額（元）</label><input type="number" id="lfAmount" inputmode="decimal" min="0" step="any" placeholder="例：120" value="'+esc(lf.amount||"")+'"></div>'+
     '<div class="ledger-field"><label for="lfDate">日期</label><input type="date" id="lfDate" value="'+esc(lf.date||TODAY)+'"></div>'+
@@ -15047,8 +15055,11 @@ document.addEventListener("click",function(e){
     if((LEDGER_CATS[nt]||[]).indexOf(state.ledgerVoice.cat)<0)state.ledgerVoice.cat=LEDGER_CATS[nt][0];
     render();return;
   }
+  if(a==="lv-toggle-cats"&&state.ledgerVoice){
+    state.ledgerVoice.catsOpen=!state.ledgerVoice.catsOpen;render();return;
+  }
   if(a==="lv-cat"&&state.ledgerVoice){
-    state.ledgerVoice.cat=val||"其他";state.ledgerVoice.manualCat=true;render();return;
+    state.ledgerVoice.cat=val||"其他";state.ledgerVoice.manualCat=true;state.ledgerVoice.catsOpen=false;render();return;
   }
   if(a==="lv-date"&&state.ledgerVoice){
     state.ledgerVoice.date=date||TODAY;state.ledgerVoice.manualDate=true;render();return;
@@ -15094,9 +15105,11 @@ document.addEventListener("click",function(e){
     if((LEDGER_CATS[lnt]||[]).indexOf(state.ledgerForm.cat)<0)state.ledgerForm.cat=LEDGER_CATS[lnt][0];
     render();return;
   }
-  if(a==="lf-cat"){state.ledgerForm.cat=val||"其他";render();return;}
+  if(a==="lf-toggle-cats"){state.ledgerFormCatsOpen=!state.ledgerFormCatsOpen;render();return;}
+  if(a==="lf-cat"){state.ledgerForm.cat=val||"其他";state.ledgerFormCatsOpen=false;render();return;}
   if(a==="lf-clear"||a==="lf-cancel-edit"){
     state.ledgerForm={id:"",type:"expense",date:TODAY,cat:"飲食",amount:"",item:"",raw:""};
+    state.ledgerFormCatsOpen=false;
     render();return;
   }
   if(a==="lf-save"){
@@ -15129,6 +15142,7 @@ document.addEventListener("click",function(e){
     var fep=parseYmd(fentry.date);
     state.ledgerView={y:fep[0],m:fep[1]};
     state.ledgerForm={id:"",type:fentry.type,date:fentry.date,cat:fentry.cat,amount:"",item:"",raw:""};
+    state.ledgerFormCatsOpen=false;
     state.ledgerUndo=null;
     render();return;
   }
