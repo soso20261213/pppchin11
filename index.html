@@ -775,6 +775,42 @@ footer .ver{display:block;margin-top:6px;font-size:12px}
 .wx-ap-body{flex:1;min-width:0;font-size:14.5px;line-height:1.4}
 .wx-ap-name{font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wx-ap-right{flex:0 0 auto;text-align:right;font-size:15.5px;font-weight:800;color:#fff;white-space:nowrap}
+
+/* ===== 左右版：選項在左側、內容在右側 ===== */
+body{display:grid;grid-template-columns:224px minmax(0,1fr);align-items:start}
+header{position:sticky;top:0;height:100dvh;overflow-y:auto;display:flex;flex-direction:column;border-bottom:none;border-right:1px solid var(--border);padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}
+.header-top{max-width:none;margin:0;padding:0;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:12px}
+.ht-left{flex-wrap:wrap}
+.ht-dogs{height:44px}
+.ht-actions{flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;gap:6px}
+.ht-btn{justify-content:flex-start;width:100%;padding:9px 12px}
+nav{flex-direction:column;max-width:none;margin:14px 0 0;padding:0;gap:6px}
+nav button{flex:none;width:100%;text-align:left;border-radius:12px;padding:13px 16px;font-size:19px}
+main{max-width:880px;margin:0 auto;width:100%;min-width:0}
+.festbar{top:env(safe-area-inset-top,0px)}
+.zodiac-detail{scroll-margin-top:12px}
+@media(max-width:760px){
+  body{grid-template-columns:88px minmax(0,1fr)}
+  header{padding-left:8px;padding-right:8px}
+  .ht-left{flex-direction:column;align-items:center;text-align:center;gap:5px}
+  .ht-title{font-size:15px;letter-spacing:.02em}
+  .ht-dogs{display:none}
+  .ht-btn{justify-content:center;padding:8px 2px;font-size:14px}
+  nav button{text-align:center;padding:12px 2px;font-size:17px}
+  main{padding-left:10px;padding-right:10px}
+}
+@media(max-width:430px){
+  body{grid-template-columns:76px minmax(0,1fr)}
+  .ht-icon{width:34px;height:34px}
+  .ht-title{font-size:14px}
+  nav button{font-size:16px}
+}
+@media print{
+  body{display:block}
+  header{display:none}
+  main{max-width:none}
+}
+
 </style>
 <meta name="app-version" content="v49">
 </head>
@@ -868,7 +904,7 @@ function xianSha256(input){
 </script>
 
 <header>
-  <div class="header-top"><div class="ht-left"><img class="ht-icon" src="icon-192-v6.png" alt="錢用不丸"><span class="ht-title">錢用不丸</span><span class="ht-ver">v29</span><img class="ht-dogs" src="dogs-header.png?v=2" alt="三隻狗狗"></div><div class="ht-actions"><button type="button" class="ht-btn" data-action="export-ics" title="匯出或分享 Google 日曆 (.ics)">📅 日曆</button><button type="button" class="ht-btn ht-btn-primary" data-action="export-backup">📤 匯出</button><label class="ht-btn">📥 匯入<input type="file" id="topBackupFileInput" accept=".json,application/json" style="display:none"></label></div></div>
+  <div class="header-top"><div class="ht-left"><img class="ht-icon" src="icon-192-v6.png" alt="錢用不丸"><span class="ht-title">錢用不丸</span><span class="ht-ver">v30</span><img class="ht-dogs" src="dogs-header.png?v=2" alt="三隻狗狗"></div><div class="ht-actions"><button type="button" class="ht-btn" data-action="export-ics" title="匯出或分享 Google 日曆 (.ics)">📅 日曆</button><button type="button" class="ht-btn ht-btn-primary" data-action="export-backup">📤 匯出</button><label class="ht-btn">📥 匯入<input type="file" id="topBackupFileInput" accept=".json,application/json" style="display:none"></label></div></div>
   <nav aria-label="主要功能" id="tabs"></nav>
 </header>
 <main id="app"></main>
