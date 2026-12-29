@@ -853,7 +853,7 @@ body.nav-closed header{visibility:hidden;padding-left:0;padding-right:0;border-r
 body.nav-closed main{padding-top:calc(66px + env(safe-area-inset-top,0px))}
 @media(max-width:899.98px){
   body{display:block}
-  header{position:fixed;left:0;top:0;z-index:65;width:min(260px,82vw);height:100dvh;transform:translateX(-105%);transition:transform .22s ease;box-shadow:4px 0 24px rgba(0,0,0,.22);padding-left:12px;padding-right:12px}
+  header{position:fixed;left:0;top:0;z-index:65;width:min(176px,78vw);height:100dvh;transform:translateX(-105%);transition:transform .22s ease;box-shadow:4px 0 24px rgba(0,0,0,.22);padding-left:8px;padding-right:8px}
   body.nav-open header{transform:none;visibility:visible}
   body.nav-open #navBackdrop{display:block;position:fixed;inset:0;z-index:60;background:rgba(30,20,10,.42)}
   .ht-left{flex-direction:row;align-items:center;text-align:left;gap:8px}
@@ -866,8 +866,21 @@ body.nav-closed main{padding-top:calc(66px + env(safe-area-inset-top,0px))}
 @media print{#navToggle,#navBackdrop{display:none!important}}
 /* 日曆/匯出/匯入在天氣分頁下方 */
 header .ht-actions{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+/* ===== 漢堡改窄 v37（只手機，桌面維持原樣）：抽屜 176px，選項字不換行、還點得到 ===== */
+@media(max-width:899.98px){
+  .ht-left{flex-wrap:wrap}
+  .ht-title,.ht-ver{white-space:nowrap}
+  .ht-dogs{height:38px;max-width:100%}
+  nav button{padding:12px 10px;white-space:nowrap}
+  .ht-btn{padding:9px 10px;white-space:nowrap}
+  header .wx-side{padding:8px}
+  header .wx-funcbar .wx-viewbtn{padding:10px 8px;white-space:nowrap}
+  header .wx-side .wx-pills .wx-pill{padding:9px 8px;white-space:nowrap}
+  header .wx-side .wx-flight-card{padding:8px}
+  header .wx-side .wx-flight-card h3{font-size:15px;white-space:nowrap}
+}
 </style>
-<meta name="app-version" content="v51">
+<meta name="app-version" content="v52">
 </head>
 <body>
 <div id="xian-gate" data-html2canvas-ignore="true">
@@ -959,7 +972,7 @@ function xianSha256(input){
 </script>
 
 <header>
-  <div class="header-top"><div class="ht-left"><img class="ht-icon" src="icon-192-v6.png" alt="錢用不丸"><span class="ht-title">錢用不丸</span><span class="ht-ver">v36</span><img class="ht-dogs" src="dogs-header.png?v=2" alt="三隻狗狗"></div></div>
+  <div class="header-top"><div class="ht-left"><img class="ht-icon" src="icon-192-v6.png" alt="錢用不丸"><span class="ht-title">錢用不丸</span><span class="ht-ver">v37</span><img class="ht-dogs" src="dogs-header.png?v=2" alt="三隻狗狗"></div></div>
   <nav aria-label="主要功能" id="tabs"></nav>
   <div id="wxWeatherSide" class="wx-side" aria-label="天氣選單"></div>
   <div class="ht-actions"><button type="button" class="ht-btn" data-action="export-ics" title="匯出或分享 Google 日曆 (.ics)">📅 日曆</button><button type="button" class="ht-btn ht-btn-primary" data-action="export-backup">📤 匯出</button><label class="ht-btn">📥 匯入<input type="file" id="topBackupFileInput" accept=".json,application/json" style="display:none"></label></div>
