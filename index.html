@@ -288,21 +288,21 @@ textarea{width:100%;box-sizing:border-box;border:2px solid var(--input-border);b
 @media (prefers-color-scheme:dark){.notebtns button.goldbtn{background:#2d2012;color:#f5c284;border-color:#5c3d1e}.voicebtn{border-color:#66bb6a!important;background:#2e7d32!important;color:#fff!important}}
 .voicebar{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:0;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:10px}
 .voicebar .voicecapsule{flex:1 1 130px;padding:11px 12px;font-size:17px}
-.voicecapsule{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:2px solid #1b5e36;background:linear-gradient(135deg,#2c7a4b,#1e5f38);color:#fff;border-radius:12px;padding:11px 16px;font-size:18px;font-weight:800;letter-spacing:.04em;min-height:48px;box-shadow:0 3px 10px rgba(44,122,75,.3);cursor:pointer;transition:background .15s,border-color .15s,transform .1s,box-shadow .15s,filter .15s}
-.voicecapsule:hover{filter:brightness(1.06)}
+.voicecapsule{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid #246646;background:#2f7d57;color:#fff;border-radius:12px;padding:11px 16px;font-size:18px;font-weight:700;letter-spacing:.03em;min-height:48px;box-shadow:0 2px 6px rgba(47,125,87,.2);cursor:pointer;transition:background .15s,border-color .15s,transform .1s,box-shadow .15s}
+.voicecapsule:hover{background:#276b4a;box-shadow:0 3px 8px rgba(47,125,87,.26)}
 .voicecapsule:active{transform:scale(.98)}
 .vq-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .vq-chips button{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:7px 13px;font-size:16px;font-weight:700;min-height:38px}
 .voicestatus{margin:6px 0 0;font-size:14px;font-weight:700;color:var(--gold)}
 .voicestatus:empty{display:none}
 .voicestatus.err{color:var(--accent)}
-.voicecapsule.ledger-cap{border:1.5px solid #edd0ad;background:#fef3e6;color:#8a4b0f;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-.voicecapsule.ledger-cap:hover{filter:none;background:#fce7cf;border-color:#e2b682;box-shadow:0 2px 6px rgba(0,0,0,.08)}
-.voicecapsule.search-cap{border:1.5px solid #bfd6f8;background:#edf4ff;color:#1e4d8c;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-.voicecapsule.search-cap:hover{filter:none;background:#ddeaff;border-color:#99bff3;box-shadow:0 2px 6px rgba(0,0,0,.08)}
-.voicecapsule.manual-cap{border:1.5px solid #d2d8e2;background:#f2f4f7;color:#374151;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-.voicecapsule.manual-cap:hover{filter:none;background:#e5e9f0;border-color:#b8c1cf;box-shadow:0 2px 6px rgba(0,0,0,.08)}
-@media (prefers-color-scheme:dark){.voicecapsule.ledger-cap{background:#2d2012;border-color:#5c3d1e;color:#f5c284}.voicecapsule.ledger-cap:hover{background:#3a2917}.voicecapsule.search-cap{background:#152236;border-color:#2a456b;color:#93c5fd}.voicecapsule.search-cap:hover{background:#1c2e47}.voicecapsule.manual-cap{background:#23272f;border-color:#3d4452;color:#d1d5db}.voicecapsule.manual-cap:hover{background:#2d323c}}
+.voicecapsule.ledger-cap{border:1.5px solid #dfbc92;background:#f5e1c8;color:#7a4410;box-shadow:0 1px 3px rgba(122,68,16,.08)}
+.voicecapsule.ledger-cap:hover{background:#edd2b0;border-color:#d4a774}
+.voicecapsule.search-cap{border:1.5px solid #2e5988;background:#3b6ea5;color:#fff;box-shadow:0 2px 6px rgba(59,110,165,.22)}
+.voicecapsule.search-cap:hover{background:#325f90;border-color:#264b73;box-shadow:0 3px 8px rgba(59,110,165,.28)}
+.voicecapsule.manual-cap{border:1.5px solid #c3ccd9;background:#e4e8ef;color:#334155;box-shadow:0 1px 3px rgba(51,65,85,.08)}
+.voicecapsule.manual-cap:hover{background:#d7dde8;border-color:#aeb9ca}
+@media (prefers-color-scheme:dark){.voicecapsule{background:#296c4b;border-color:#3a8a62;color:#fff}.voicecapsule:hover{background:#327d58}.voicecapsule.ledger-cap{background:#3a2917;border-color:#6b4823;color:#f5c78e}.voicecapsule.ledger-cap:hover{background:#47331d}.voicecapsule.search-cap{background:#325d8c;border-color:#4b7cb0;color:#fff}.voicecapsule.search-cap:hover{background:#3c6ea3}.voicecapsule.manual-cap{background:#2a303a;border-color:#464f5e;color:#d6dce6}.voicecapsule.manual-cap:hover{background:#343b47}}
 .vs-scope{display:flex;gap:6px;margin:10px 0 6px}
 .vs-scope button{flex:1 1 0;border:1.5px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;padding:8px 6px;font-size:16px;font-weight:800;min-height:42px;cursor:pointer}
 .vs-scope button[aria-pressed="true"]{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
@@ -650,7 +650,7 @@ header .ht-actions{margin-top:14px;padding-top:12px;border-top:1px solid var(--b
   .ht-btn{padding:9px 10px;white-space:nowrap}
 }
 </style>
-<meta name="app-version" content="v62">
+<meta name="app-version" content="v63">
 </head>
 <body>
 <div id="xian-gate" data-html2canvas-ignore="true">
@@ -742,7 +742,7 @@ function xianSha256(input){
 </script>
 
 <header>
-  <div class="header-top"><div class="ht-left"><img class="ht-icon" src="icon-192-v7.png" alt="簡錢"><span class="ht-title">簡錢</span><span class="ht-ver">v59</span><img class="ht-dogs" src="dogs-header.png?v=2" alt="三隻狗狗"></div></div>
+  <div class="header-top"><div class="ht-left"><img class="ht-icon" src="icon-192-v7.png" alt="簡錢"><span class="ht-title">簡錢</span><span class="ht-ver">v60</span><img class="ht-dogs" src="dogs-header.png?v=2" alt="三隻狗狗"></div></div>
   <nav aria-label="主要功能" id="tabs"></nav>
   <div class="ht-actions"><button type="button" class="ht-btn" data-action="export-ics" title="匯出或分享 Google 日曆 (.ics)">📅 日曆</button><button type="button" class="ht-btn ht-btn-primary" data-action="export-backup">📤 匯出</button><label class="ht-btn">📥 匯入<input type="file" id="topBackupFileInput" accept=".json,application/json" style="display:none"></label></div>
 </header>
