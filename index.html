@@ -991,7 +991,7 @@ function xianSha256(input){
 </script>
 
 <header>
-  <div class="header-top"><div class="ht-left"><img class="ht-icon" src="icon-192-v6.png" alt="錢用不丸"><span class="ht-title">錢用不丸</span><span class="ht-ver">v38</span><img class="ht-dogs" src="dogs-header.png?v=2" alt="三隻狗狗"></div></div>
+  <div class="header-top"><div class="ht-left"><img class="ht-icon" src="icon-192-v6.png" alt="錢用不丸"><span class="ht-title">錢用不丸</span><span class="ht-ver">v39</span><img class="ht-dogs" src="dogs-header.png?v=2" alt="三隻狗狗"></div></div>
   <nav aria-label="主要功能" id="tabs"></nav>
   <div id="wxWeatherSide" class="wx-side" aria-label="天氣選單"></div>
   <div class="ht-actions"><button type="button" class="ht-btn" data-action="export-ics" title="匯出或分享 Google 日曆 (.ics)">📅 日曆</button><button type="button" class="ht-btn ht-btn-primary" data-action="export-backup">📤 匯出</button><label class="ht-btn">📥 匯入<input type="file" id="topBackupFileInput" accept=".json,application/json" style="display:none"></label></div>
@@ -11185,14 +11185,48 @@ function vsCnMonth(s){
   if(/^\d{1,2}$/.test(s))return parseInt(s,10);
   return map[s]||0;
 }
+function vsCnNumToDigits(s){
+  if(!/^[零〇一二兩三四五六七八九十百千萬]+$/.test(s))return "";
+  var dig={"零":0,"〇":0,"一":1,"二":2,"兩":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9};
+  var unit={"十":10,"百":100,"千":1000,"萬":10000};
+  var total=0,sec=0,num=0,hasUnit=false;
+  for(var i=0;i<s.length;i++){
+    var ch=s[i];
+    if(dig[ch]!==undefined){num=dig[ch];}
+    else if(unit[ch]){
+      hasUnit=true;
+      var u=unit[ch];
+      if(u===10000){sec=(sec+num)*10000;total+=sec;sec=0;num=0;}
+      else{if(num===0&&u===10)num=1;sec+=num*u;num=0;}
+    }
+  }
+  if(!hasUnit){
+    var out="";for(var j=0;j<s.length;j++){if(dig[s[j]]!==undefined)out+=String(dig[s[j]]);}
+    return out;
+  }
+  return String(total+sec+num);
+}
+function vsTermVariants(t){
+  var base=vsNorm(t);
+  var arr=[base];
+  var stripped=base.replace(/(?:元|塊錢|塊)$/,"");
+  if(stripped&&stripped!==base)arr.push(stripped);
+  var cn=vsCnNumToDigits(stripped||base);
+  if(cn&&arr.indexOf(cn)<0)arr.push(cn);
+  return arr;
+}
+function vsMatchesTerms(hay,termGroups){
+  for(var i=0;i<termGroups.length;i++){
+    var grp=termGroups[i],hit=false;
+    for(var j=0;j<grp.length;j++){if(grp[j]&&hay.indexOf(grp[j])>=0){hit=true;break;}}
+    if(!hit)return false;
+  }
+  return true;
+}
 function parseVoiceSearchQuery(raw){
   var orig=String(raw||"").trim();
   var s=orig.replace(/[。？！?!，,、；;：:「」『』""''()（）]/g," ").replace(/\s+/g," ").trim();
-  var scopeHint="",ledgerType="",dateFilter=null;
-  if(/(?:記帳|帳目|消費|花費|花了|支出|收入|開銷|進帳|入帳|花多少|多少錢)/.test(s))scopeHint="ledger";
-  if(/(?:記事|備忘|行事曆|日曆|行程|待辦|提醒)/.test(s))scopeHint=(scopeHint==="ledger"?"all":"notes");
-  if(/(?:收入|進帳|入帳)/.test(s)&&!/(?:支出|花費|花了|消費|開銷)/.test(s))ledgerType="income";
-  else if(/(?:支出|花費|花了|消費|開銷)/.test(s)&&!/(?:收入|進帳|入帳)/.test(s))ledgerType="expense";
+  var dateFilter=null;
   var curP=parseYmd(TODAY),cy=curP[0],cm=curP[1];
   function ymShift(delta){
     var d=new Date(Date.UTC(cy,cm-1+delta,1));
@@ -11243,12 +11277,11 @@ function parseVoiceSearchQuery(raw){
   }
   s=s.replace(/(?:請幫我|幫我|我想|我要|給我|請問|可以|能不能|麻煩)/g," ")
     .replace(/(?:查一下|查詢|查|找一下|找出|找|搜尋|搜索|看一下|看看|看|列出|顯示)/g," ")
-    .replace(/(?:記帳|帳目|記事|備忘|行事曆|日曆|行程|待辦|提醒|支出|收入|消費|花費|花了|開銷|進帳|入帳)/g," ")
     .replace(/(?:的資料|的紀錄|的記錄|的明細|有多少|花多少|花了多少|多少錢|所有|全部|關於|有關|一下)/g," ")
     .replace(/^(?:的|有|在|嗎|呢|喔|哦|吧|啊)+|(?:的|嗎|呢|喔|哦|吧|啊)+$/g,"")
     .replace(/\s+/g," ").trim();
   var terms=s?s.split(/\s+/).filter(function(w){return w&&w!=="的"&&w!=="跟"&&w!=="和";}):[];
-  return{raw:orig,scopeHint:scopeHint,ledgerType:ledgerType,dateFilter:dateFilter,terms:terms};
+  return{raw:orig,dateFilter:dateFilter,terms:terms};
 }
 function vsDateMatch(ymd,df){
   if(!df)return true;
@@ -11263,137 +11296,125 @@ function vsDateMatch(ymd,df){
 function vsHighlight(text,terms){
   var safe=esc(text||"");
   if(!terms||!terms.length)return safe;
+  var tokens=[];
   terms.forEach(function(t){
-    if(!t)return;
+    vsTermVariants(t).forEach(function(v){if(v&&tokens.indexOf(v)<0)tokens.push(v);});
+  });
+  tokens.sort(function(a,b){return b.length-a.length;});
+  tokens.forEach(function(t){
     var re=new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi");
     safe=safe.replace(re,function(m){return "<mark>"+m+"</mark>";});
   });
   return safe;
 }
-function runVoiceSearch(raw,manualScope,savedScope){
+function runVoiceSearch(raw){
   var parsed=parseVoiceSearchQuery(raw);
-  var scope=manualScope?(savedScope||"all"):(parsed.scopeHint||"all");
-  var hasCond=!!(parsed.terms.length||parsed.dateFilter||parsed.ledgerType||parsed.scopeHint);
-  var ledgerRes=[],notesRes=[],expTotal=0,incTotal=0;
-  if(!hasCond)return{parsed:parsed,scope:scope,hasCond:false,ledger:[],notes:[],expTotal:0,incTotal:0};
-  var normTerms=parsed.terms.map(vsNorm);
-  if(scope==="all"||scope==="ledger"){
-    (state.ledger||[]).forEach(function(x){
-      if(!x)return;
-      if(parsed.ledgerType&&x.type!==parsed.ledgerType)return;
-      if(!vsDateMatch(x.date,parsed.dateFilter))return;
-      if(normTerms.length){
-        var hay=vsNorm((x.item||"")+" "+(x.cat||"")+" "+(x.date||"")+" "+(x.amount||"")+" "+(x.type==="income"?"收入":"支出"));
-        for(var i=0;i<normTerms.length;i++){if(hay.indexOf(normTerms[i])<0)return;}
+  var hasCond=!!(parsed.terms.length||parsed.dateFilter);
+  var items=[],ledgerCnt=0,notesCnt=0,expTotal=0,incTotal=0;
+  if(!hasCond)return{parsed:parsed,hasCond:false,items:[],ledgerCnt:0,notesCnt:0,expTotal:0,incTotal:0};
+  var termGroups=parsed.terms.map(vsTermVariants);
+  (state.ledger||[]).forEach(function(x){
+    if(!x)return;
+    if(!vsDateMatch(x.date,parsed.dateFilter))return;
+    if(termGroups.length){
+      var hay=vsNorm((x.item||"")+" "+(x.cat||"")+" "+(x.date||"")+" "+(x.amount||"")+" "+(x.type==="income"?"收入 記帳":"支出 記帳"));
+      if(!vsMatchesTerms(hay,termGroups))return;
+    }
+    ledgerCnt++;
+    if(x.type==="income")incTotal+=Number(x.amount)||0;
+    else expTotal+=Number(x.amount)||0;
+    items.push({kind:"ledger",date:x.date||"",entry:x});
+  });
+  var dateSet={};
+  (state.favs||[]).forEach(function(f){if(f&&f.date)dateSet[f.date]=1;});
+  Object.keys((state.sched&&state.sched.dayNotes)||{}).forEach(function(d){dateSet[d]=1;});
+  Object.keys(dateSet).sort().reverse().forEach(function(d){
+    var title=favNoteOf(d),body=dayNoteOf(d);
+    var combined=[title,body].filter(Boolean).join("\n");
+    if(!combined)return;
+    if(!vsDateMatch(d,parsed.dateFilter))return;
+    if(termGroups.length){
+      var hay=vsNorm(combined+" "+d+" "+prettyDate(d)+" 記事");
+      if(!vsMatchesTerms(hay,termGroups))return;
+    }
+    notesCnt++;
+    items.push({kind:"day",date:d,text:combined});
+  });
+  (state.notes||[]).forEach(function(n){
+    if(!n||!n.text)return;
+    var nd=noteOwnDate(n.text,n.created)||parseCreatedYmd(n.created)||"";
+    if(parsed.dateFilter){
+      var okD=vsDateMatch(nd,parsed.dateFilter)||vsDateMatch(parseCreatedYmd(n.created),parsed.dateFilter);
+      if(!okD){
+        var mdTxt=(parsed.dateFilter.mode==="md")?(Number(parsed.dateFilter.val.slice(0,2))+"月"+Number(parsed.dateFilter.val.slice(3))+"日"):"";
+        if(!(mdTxt&&n.text.indexOf(mdTxt)>=0))return;
       }
-      ledgerRes.push(x);
-      if(x.type==="income")incTotal+=Number(x.amount)||0;
-      else expTotal+=Number(x.amount)||0;
-    });
-    ledgerRes.sort(function(a,b){return a.date>b.date?-1:a.date<b.date?1:0;});
-  }
-  if(scope==="all"||scope==="notes"){
-    var dateSet={};
-    (state.favs||[]).forEach(function(f){if(f&&f.date)dateSet[f.date]=1;});
-    Object.keys((state.sched&&state.sched.dayNotes)||{}).forEach(function(d){dateSet[d]=1;});
-    Object.keys(dateSet).sort().reverse().forEach(function(d){
-      var title=favNoteOf(d),body=dayNoteOf(d);
-      var combined=[title,body].filter(Boolean).join("\n");
-      if(!combined)return;
-      if(!vsDateMatch(d,parsed.dateFilter))return;
-      if(normTerms.length){
-        var hay=vsNorm(combined+" "+d+" "+prettyDate(d));
-        for(var i=0;i<normTerms.length;i++){if(hay.indexOf(normTerms[i])<0)return;}
-      }
-      notesRes.push({kind:"day",date:d,text:combined});
-    });
-    (state.notes||[]).forEach(function(n){
-      if(!n||!n.text)return;
-      var nd=noteOwnDate(n.text,n.created)||parseCreatedYmd(n.created)||"";
-      if(parsed.dateFilter){
-        var okD=vsDateMatch(nd,parsed.dateFilter)||vsDateMatch(parseCreatedYmd(n.created),parsed.dateFilter);
-        if(!okD){
-          var mdTxt=(parsed.dateFilter.mode==="md")?(Number(parsed.dateFilter.val.slice(0,2))+"月"+Number(parsed.dateFilter.val.slice(3))+"日"):"";
-          if(!(mdTxt&&n.text.indexOf(mdTxt)>=0))return;
-        }
-      }
-      if(normTerms.length){
-        var hay=vsNorm(n.text+" "+(n.created||"")+" "+nd);
-        for(var i=0;i<normTerms.length;i++){if(hay.indexOf(normTerms[i])<0)return;}
-      }
-      notesRes.push({kind:"note",id:n.id,date:nd||n.created||"",text:n.text});
-    });
-    notesRes.sort(function(a,b){return (a.date||"")>(b.date||"")?-1:(a.date||"")<(b.date||"")?1:0;});
-  }
-  return{parsed:parsed,scope:scope,hasCond:true,ledger:ledgerRes,notes:notesRes,expTotal:expTotal,incTotal:incTotal};
+    }
+    if(termGroups.length){
+      var hay=vsNorm(n.text+" "+(n.created||"")+" "+nd+" 記事");
+      if(!vsMatchesTerms(hay,termGroups))return;
+    }
+    notesCnt++;
+    items.push({kind:"note",id:n.id,date:nd||n.created||"",text:n.text});
+  });
+  items.sort(function(a,b){return (a.date||"")>(b.date||"")?-1:(a.date||"")<(b.date||"")?1:0;});
+  return{parsed:parsed,hasCond:true,items:items,ledgerCnt:ledgerCnt,notesCnt:notesCnt,expTotal:expTotal,incTotal:incTotal};
 }
 function voiceSearchResultsHtml(vs){
-  var res=runVoiceSearch(vs.q,vs.manualScope,vs.scope);
-  if(!vs.manualScope&&res.scope!==vs.scope)vs.scope=res.scope;
+  var res=runVoiceSearch(vs.q);
   var tags=[];
   if(res.parsed.dateFilter)tags.push('<span class="vs-tag">📅 '+esc(res.parsed.dateFilter.label)+'</span>');
-  if(res.parsed.ledgerType)tags.push('<span class="vs-tag">🏷 '+(res.parsed.ledgerType==="income"?"收入":"支出")+'</span>');
   res.parsed.terms.forEach(function(t){tags.push('<span class="vs-tag">🔎 '+esc(t)+'</span>');});
   if(!res.hasCond){
-    return '<p class="dim" style="margin:12px 0 4px;font-size:15px">按「🎤 語音查詢」說出關鍵字、日期或分類，例如：「<b>這個月飲食花了多少</b>」、「<b>找一下咖啡</b>」、「<b>上個月加油</b>」、「<b>生日</b>」。</p>';
+    return '<p class="dim" style="margin:12px 0 4px;font-size:15px">直接說出數字、關鍵字或日期，<b>記帳與記事會全部一起找出來</b>，例如：「<b>300</b>」、「<b>咖啡</b>」、「<b>上個月</b>」、「<b>生日</b>」。</p>';
   }
   var html=(tags.length?'<div class="vs-tags">'+tags.join("")+'</div>':"");
-  if(!res.ledger.length&&!res.notes.length){
-    return html+'<p class="dim" style="margin:12px 0 4px;font-size:16px">找不到符合「<b>'+esc(vs.q)+'</b>」的資料，試著縮短關鍵字或切換成「全部」範圍看看。</p>';
+  if(!res.items.length){
+    return html+'<p class="dim" style="margin:12px 0 4px;font-size:16px">找不到符合「<b>'+esc(vs.q)+'</b>」的資料，試著換個簡短關鍵字看看。</p>';
   }
-  if(res.ledger.length){
-    var net=res.incTotal-res.expTotal;
-    html+='<div class="vs-sec-h"><span>💰 記帳結果（'+res.ledger.length+' 筆）</span></div>';
-    html+='<div class="vs-sum">'+
-      (res.expTotal?'<span class="exp">支出 '+fmtMoney(res.expTotal)+'</span>':'')+
-      (res.incTotal?'<span class="inc">收入 '+fmtMoney(res.incTotal)+'</span>':'')+
-      (res.expTotal&&res.incTotal?'<span>結餘 '+(net>=0?"+":"-")+fmtMoney(Math.abs(net))+'</span>':'')+
-      '</div>';
-    html+='<div class="vs-list">'+res.ledger.slice(0,50).map(function(x){
-      var isInc=x.type==="income";
+  var sumParts=['<span>共 '+res.items.length+' 筆</span>'];
+  if(res.ledgerCnt){
+    if(res.expTotal)sumParts.push('<span class="exp">支出 '+fmtMoney(res.expTotal)+'</span>');
+    if(res.incTotal)sumParts.push('<span class="inc">收入 '+fmtMoney(res.incTotal)+'</span>');
+  }
+  if(res.notesCnt)sumParts.push('<span>記事 '+res.notesCnt+' 筆</span>');
+  html+='<div class="vs-sum">'+sumParts.join("")+'</div>';
+  html+='<div class="vs-list">'+res.items.slice(0,80).map(function(it){
+    if(it.kind==="ledger"){
+      var x=it.entry,isInc=x.type==="income";
       return '<div class="vs-item">'+
-        '<div class="vs-item-top"><span class="vs-item-meta">'+esc(x.date)+'・'+esc(x.cat||"其他")+'</span>'+
-        '<span class="vs-item-amt '+(isInc?"inc":"exp")+'">'+(isInc?"+":"-")+fmtMoney(x.amount)+'</span></div>'+
+        '<div class="vs-item-top"><span class="vs-item-meta">💰 '+(isInc?"收入":"支出")+'・'+esc(x.date)+'・'+esc(x.cat||"其他")+'</span>'+
+        '<span class="vs-item-amt '+(isInc?"inc":"exp")+'">'+(isInc?"+":"-")+vsHighlight(fmtMoney(x.amount),res.parsed.terms)+'</span></div>'+
         '<div class="vs-item-txt">'+vsHighlight(x.item||x.cat,res.parsed.terms)+'</div>'+
         '<div class="vs-item-btns">'+
         '<button type="button" data-action="vs-edit-ledger" data-value="'+esc(x.id)+'">✏️ 編輯</button>'+
         '<button type="button" data-action="vs-jump-ledger" data-date="'+esc(x.date)+'">📅 看當月</button>'+
         '</div></div>';
-    }).join("")+(res.ledger.length>50?'<p class="small dim" style="margin:4px 0 0">僅顯示最新 50 筆，共 '+res.ledger.length+' 筆。</p>':'')+'</div>';
-  }
-  if(res.notes.length){
-    html+='<div class="vs-sec-h"><span>📝 記事結果（'+res.notes.length+' 筆）</span></div>';
-    html+='<div class="vs-list">'+res.notes.slice(0,50).map(function(n){
-      var isDay=n.kind==="day";
-      return '<div class="vs-item">'+
-        '<div class="vs-item-top"><span class="vs-item-meta">'+(isDay?'📅 '+prettyDate(n.date):'📝 記事欄'+(n.date?'・'+esc(n.date):''))+'</span></div>'+
-        '<div class="vs-item-txt">'+vsHighlight(n.text,res.parsed.terms).replace(/\n/g,"<br>")+'</div>'+
-        '<div class="vs-item-btns">'+
-        (isDay?'<button type="button" data-action="vs-open-note" data-date="'+esc(n.date)+'">👁 查看／編輯</button><button type="button" data-action="vs-jump-date" data-date="'+esc(n.date)+'">📅 跳到這天</button>':
-          '<button type="button" data-action="vs-open-note" data-value="'+esc(n.id)+'">👁 查看／編輯</button>')+
-        '</div></div>';
-    }).join("")+(res.notes.length>50?'<p class="small dim" style="margin:4px 0 0">僅顯示最新 50 筆，共 '+res.notes.length+' 筆。</p>':'')+'</div>';
-  }
+    }
+    var isDay=it.kind==="day";
+    return '<div class="vs-item">'+
+      '<div class="vs-item-top"><span class="vs-item-meta">'+(isDay?'📅 日期記事・'+prettyDate(it.date):'📝 記事欄'+(it.date?'・'+esc(it.date):''))+'</span></div>'+
+      '<div class="vs-item-txt">'+vsHighlight(it.text,res.parsed.terms).replace(/\n/g,"<br>")+'</div>'+
+      '<div class="vs-item-btns">'+
+      (isDay?'<button type="button" data-action="vs-open-note" data-date="'+esc(it.date)+'">👁 查看／編輯</button><button type="button" data-action="vs-jump-date" data-date="'+esc(it.date)+'">📅 跳到這天</button>':
+        '<button type="button" data-action="vs-open-note" data-value="'+esc(it.id)+'">👁 查看／編輯</button>')+
+      '</div></div>';
+  }).join("")+(res.items.length>80?'<p class="small dim" style="margin:4px 0 0">僅顯示最新 80 筆，共 '+res.items.length+' 筆。</p>':'')+'</div>';
   return html;
 }
 function updateVoiceSearchResultsDom(){
   if(!state.voiceSearch)return;
   var box=document.getElementById("voiceSearchResults");
   if(box)box.innerHTML=voiceSearchResultsHtml(state.voiceSearch);
-  var scopeBtns=document.querySelectorAll('#voiceSearchSheet button[data-action="vs-scope"]');
-  for(var i=0;i<scopeBtns.length;i++){
-    scopeBtns[i].setAttribute("aria-pressed",scopeBtns[i].getAttribute("data-value")===state.voiceSearch.scope?"true":"false");
-  }
 }
 function setVoiceSearchDoneStatus(q){
   if(!state.voiceSearch)return;
-  var res=runVoiceSearch(q,state.voiceSearch.manualScope,state.voiceSearch.scope);
-  var tot=res.ledger.length+res.notes.length;
-  if(tot>0){
+  var res=runVoiceSearch(q);
+  if(res.items.length>0){
     var parts=[];
-    if(res.ledger.length)parts.push(res.ledger.length+" 筆記帳");
-    if(res.notes.length)parts.push(res.notes.length+" 筆記事");
-    setVoiceStatus("voiceSearchInput","✅ 查詢完成：找到 "+parts.join("、")+"。",false);
+    if(res.ledgerCnt)parts.push(res.ledgerCnt+" 筆記帳");
+    if(res.notesCnt)parts.push(res.notesCnt+" 筆記事");
+    setVoiceStatus("voiceSearchInput","✅ 找到共 "+res.items.length+" 筆（"+parts.join("、")+"）。",false);
   }else{
     setVoiceStatus("voiceSearchInput","找不到符合「"+String(q||"").trim()+"」的資料，可換個關鍵字再試試。",true);
   }
@@ -11403,11 +11424,11 @@ function voiceSearchSheetHtml(){
   var vs=state.voiceSearch;
   var resultsHtml=voiceSearchResultsHtml(vs);
   return '<div class="favsheet-bg" role="dialog" aria-modal="true" aria-label="語音查詢" data-backdrop="voice-search-close"><div class="favsheet" id="voiceSearchSheet">'+
-    '<h2>🔎 語音查詢記事與記帳</h2>'+
-    '<p class="dim" style="margin:0 0 8px;font-size:15px">用講的就能找記事或記帳，例如：「上個月加油花多少」、「這個月支出」、「找一下咖啡」、「媽媽生日」。</p>'+
+    '<h2>🔎 語音查詢（全部搜尋）</h2>'+
+    '<p class="dim" style="margin:0 0 8px;font-size:15px">記帳、記事、電話號碼一次全部查出來！例如講「300」、「咖啡」、「上個月」、「生日」。</p>'+
     '<div class="vq-chips" style="margin:0 0 8px">'+
-    '<button type="button" data-action="vs-tpl" data-tpl="這個月支出">📊 這個月支出</button>'+
-    '<button type="button" data-action="vs-tpl" data-tpl="上個月記帳">🗓 上個月記帳</button>'+
+    '<button type="button" data-action="vs-tpl" data-tpl="這個月">📊 這個月</button>'+
+    '<button type="button" data-action="vs-tpl" data-tpl="上個月">🗓 上個月</button>'+
     '<button type="button" data-action="vs-tpl" data-tpl="今天">☀️ 今天</button>'+
     '<button type="button" data-action="vs-tpl" data-tpl="生日">🎂 生日</button>'+
     '<button type="button" data-action="vs-tpl" data-tpl="飲食">🍜 飲食</button>'+
@@ -11418,11 +11439,6 @@ function voiceSearchSheetHtml(){
     '<button type="button" class="ghost" data-action="vs-clear">清除</button>'+
     '</div>'+
     voiceStatusHtml("voiceSearchInput")+
-    '<div class="vs-scope">'+
-    '<button type="button" data-action="vs-scope" data-value="all" aria-pressed="'+(vs.scope==="all")+'">全部</button>'+
-    '<button type="button" data-action="vs-scope" data-value="ledger" aria-pressed="'+(vs.scope==="ledger")+'">💰 記帳</button>'+
-    '<button type="button" data-action="vs-scope" data-value="notes" aria-pressed="'+(vs.scope==="notes")+'">📝 記事</button>'+
-    '</div>'+
     '<div id="voiceSearchResults">'+resultsHtml+'</div>'+
     '<div class="btns"><button type="button" class="ghost" data-action="vs-close">關閉</button></div>'+
     '</div></div>';
