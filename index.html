@@ -285,8 +285,8 @@ textarea{width:100%;box-sizing:border-box;border:2px solid var(--input-border);b
 .voicebtn.listening{border-color:#c62828!important;background:#c62828!important;color:#fff!important;animation:vpulse 1.1s infinite}
 @keyframes vpulse{0%,100%{opacity:1}50%{opacity:.72}}
 @media (prefers-color-scheme:dark){.voicebtn{border-color:#66bb6a!important;background:#2e7d32!important;color:#fff!important}}
-.voicebar{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:0;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px}
-.voicebar .voicecapsule{flex:1 1 160px}
+.voicebar{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:0;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:10px}
+.voicebar .voicecapsule{flex:1 1 112px;padding:11px 12px;font-size:18px}
 .voicecapsule{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:2px solid #1b5e36;background:linear-gradient(135deg,#2c7a4b,#1e5f38);color:#fff;border-radius:999px;padding:11px 18px;font-size:19px;font-weight:800;letter-spacing:.04em;min-height:50px;box-shadow:0 3px 10px rgba(44,122,75,.3);cursor:pointer}
 .voicecapsule:active{transform:scale(.97)}
 .vq-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -295,6 +295,25 @@ textarea{width:100%;box-sizing:border-box;border:2px solid var(--input-border);b
 .voicestatus:empty{display:none}
 .voicestatus.err{color:var(--accent)}
 .voicecapsule.ledger-cap{border-color:#8a4b06;background:linear-gradient(135deg,#c97a16,#9a5608);box-shadow:0 3px 10px rgba(154,86,8,.3)}
+.voicecapsule.search-cap{border-color:#1a4f8a;background:linear-gradient(135deg,#2563eb,#1d4ed8);box-shadow:0 3px 10px rgba(29,78,216,.3)}
+.vs-scope{display:flex;gap:6px;margin:10px 0 6px}
+.vs-scope button{flex:1 1 0;border:1.5px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;padding:8px 6px;font-size:16px;font-weight:800;min-height:42px;cursor:pointer}
+.vs-scope button[aria-pressed="true"]{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.vs-tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.vs-tag{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--border);color:var(--dim)}
+.vs-sec-h{margin:12px 0 6px;font-size:16px;font-weight:800;color:var(--text);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vs-sum{display:flex;flex-wrap:wrap;gap:10px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:9px 12px;margin:6px 0 8px;font-size:15px;font-weight:700}
+.vs-sum .exp{color:var(--accent)}.vs-sum .inc{color:#1b7a3d}
+.vs-list{display:flex;flex-direction:column;gap:8px;max-height:42dvh;overflow-y:auto;padding-right:2px}
+.vs-item{border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.vs-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.vs-item-meta{font-size:13px;color:var(--dim);font-weight:700}
+.vs-item-amt{font-size:18px;font-weight:800}.vs-item-amt.exp{color:var(--accent)}.vs-item-amt.inc{color:#1b7a3d}
+.vs-item-txt{margin:4px 0 0;font-size:17px;line-height:1.5;word-break:break-word}
+.vs-item-txt mark{background:#fef08a;color:#111;border-radius:3px;padding:0 2px}
+.vs-item-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.vs-item-btns button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:8px;padding:5px 10px;font-size:14px;font-weight:700;min-height:34px;cursor:pointer}
+@media(prefers-color-scheme:dark){.vs-sum .inc,.vs-item-amt.inc{color:#81c784}.vs-item-txt mark{background:#854d0e;color:#fef9c3}}
 .ledger-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .ledger-stat-box{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 6px;text-align:center}
 .ledger-stat-box span{display:block;font-size:13px;color:var(--dim);font-weight:700}
@@ -972,7 +991,7 @@ function xianSha256(input){
 </script>
 
 <header>
-  <div class="header-top"><div class="ht-left"><img class="ht-icon" src="icon-192-v6.png" alt="錢用不丸"><span class="ht-title">錢用不丸</span><span class="ht-ver">v37</span><img class="ht-dogs" src="dogs-header.png?v=2" alt="三隻狗狗"></div></div>
+  <div class="header-top"><div class="ht-left"><img class="ht-icon" src="icon-192-v6.png" alt="錢用不丸"><span class="ht-title">錢用不丸</span><span class="ht-ver">v38</span><img class="ht-dogs" src="dogs-header.png?v=2" alt="三隻狗狗"></div></div>
   <nav aria-label="主要功能" id="tabs"></nav>
   <div id="wxWeatherSide" class="wx-side" aria-label="天氣選單"></div>
   <div class="ht-actions"><button type="button" class="ht-btn" data-action="export-ics" title="匯出或分享 Google 日曆 (.ics)">📅 日曆</button><button type="button" class="ht-btn ht-btn-primary" data-action="export-backup">📤 匯出</button><label class="ht-btn">📥 匯入<input type="file" id="topBackupFileInput" accept=".json,application/json" style="display:none"></label></div>
@@ -9964,7 +9983,7 @@ var TODAY=todayStr();
 var state={
   tab:"ledger",selected:TODAY,notice:"",bride:"",groom:"",zodiac:"",zodiacYear:Math.min(2030,Math.max(2025,parseYmd(TODAY)[0])),birthYear:"",birthMsg:"",festOpen:false,schedRemindOpen:false,dimujingOpen:false,carOpen:false,ageOpen:false,relExplainOpen:false,liuHaiOpen:false,relTableOpen:false,detailWholeYearOpen:false,detailHaiOpen:false,detailRelOpen:false,schedHelpOpen:false,schedPeopleOpen:false,schedCompanyOpen:false,sourceOpen:false,marrySourceOpen:false,calNoteOpen:false,finderSourceOpen:false,zodiacNoteOpen:false,zodiacDetailSourceOpen:false,homeFavNoteOpen:false,favNoteOpen:false,favYiJiOpen:{},notesNoteOpen:false,schedMonthNoteOpen:false,schedFormNoteOpen:false,termExplain:"",
   favs:loadFavs(),notes:loadNotes(),noteDraft:"",notePhotos:[],editingNoteId:"",pendingFav:null,schedPhotoDraft:null,schedNoteEdit:null,viewPhotoId:"",noteDetail:null,notesFeedOpen:false,datedNotesOpen:false,notesFeedMode:(function(){try{return localStorage.getItem("zhusan-notes-feed-mode")==="notes"?"notes":"all";}catch(e){return "all";}})(),dayYiJiOpen:false,sched:loadSched(),schedView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),schedEdit:null,unavailEdit:null,onlyWorkEdit:null,timePick:null,schedForm:{id:"",name:"",start:"10:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:false,color:null},
-  ledger:loadLedger(),ledgerView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),ledgerForm:{id:"",type:"expense",date:TODAY,cat:"飲食",amount:"",item:"",raw:""},ledgerFormCatsOpen:false,ledgerVoice:null,ledgerFilterType:"all",ledgerFilterCat:"",ledgerSearch:"",ledgerStatOpen:true,ledgerHelpOpen:false,ledgerUndo:null,ledgerComposing:false,
+  ledger:loadLedger(),ledgerView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),ledgerForm:{id:"",type:"expense",date:TODAY,cat:"飲食",amount:"",item:"",raw:""},ledgerFormCatsOpen:false,ledgerVoice:null,voiceSearch:null,voiceSearchComposing:false,ledgerFilterType:"all",ledgerFilterCat:"",ledgerSearch:"",ledgerStatOpen:true,ledgerHelpOpen:false,ledgerUndo:null,ledgerComposing:false,
   exportPreview:null,calView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),
   finder:{activity:"嫁娶",start:TODAY,end:addDays(TODAY,180),avoid:[],holiday:"any",searched:false}
 };
@@ -10250,6 +10269,7 @@ function syncVoiceDraft(targetId,val){
   else if(targetId==="voiceQuickInput"&&state.voiceQuick)state.voiceQuick.text=val;
   else if(targetId==="ledgerVoiceInput"&&state.ledgerVoice)state.ledgerVoice.text=val;
   else if(targetId==="ledgerInlineInput")state.ledgerForm.raw=val;
+  else if(targetId==="voiceSearchInput"&&state.voiceSearch){state.voiceSearch.q=val;updateVoiceSearchResultsDom();}
 }
 function applyParsedLedgerToTarget(targetId,rawText){
   var parsed=parseSpokenLedger(rawText,TODAY);
@@ -10376,7 +10396,12 @@ function toggleVoiceInput(targetId,btn){
     var curVal=curEl?(curEl.value||"").trim():"";
     var isLedgerTarget=(targetId==="ledgerVoiceInput"||targetId==="ledgerInlineInput");
     var isNoteAutoTarget=(targetId==="voiceQuickInput"||(targetId==="noteInput"&&!state.editingNoteId));
-    if(isLedgerTarget&&curVal){
+    var isSearchTarget=(targetId==="voiceSearchInput");
+    if(isSearchTarget){
+      syncVoiceDraft(targetId,curVal);
+      if(curVal)setVoiceSearchDoneStatus(curVal);
+      else setVoiceStatus(targetId,"已停止語音收音，可直接打字或再按 🎤 查詢。",false);
+    }else if(isLedgerTarget&&curVal){
       syncVoiceDraft(targetId,curEl.value);
       if(!applyParsedLedgerToTarget(targetId,curVal)){
         setVoiceStatus(targetId,"已停止語音收音，確認文字無誤即可按儲存。",false);
@@ -10418,7 +10443,7 @@ function toggleVoiceInput(targetId,btn){
   }
   var el=document.getElementById(targetId);
   if(!el)return;
-  var base=el.value||"";
+  var base=(targetId==="voiceSearchInput")?"":(el.value||"");
   var sep=(base&&!/[\s，。、；！？,.;!?]$/.test(base))?"，":"";
   var prefix=base+sep;
   var finalChunk="",lastSpoken="";
@@ -10484,7 +10509,9 @@ function toggleVoiceInput(targetId,btn){
           if(rec._manualStopped&&nextVal.trim()===(rec._parsedText||""))return;
           cur.value=nextVal;
           syncVoiceDraft(targetId,cur.value);
-          if(targetId==="ledgerVoiceInput"||targetId==="ledgerInlineInput"){
+          if(targetId==="voiceSearchInput"){
+            setVoiceSearchDoneStatus(cur.value);
+          }else if(targetId==="ledgerVoiceInput"||targetId==="ledgerInlineInput"){
             applyParsedLedgerToTarget(targetId,cur.value);
           }else{
             var det=(targetId==="voiceQuickInput"||(targetId==="noteInput"&&!state.editingNoteId))?parseNoteDates(cur.value):null;
@@ -11147,7 +11174,258 @@ function voiceQuickBarHtml(){
   return '<div class="voicebar">'+
     '<button type="button" class="voicecapsule ledger-cap" data-action="ledger-voice-open">🎤 語音記帳</button>'+
     '<button type="button" class="voicecapsule" data-action="voice-quick-open">🎤 語音記事</button>'+
+    '<button type="button" class="voicecapsule search-cap" data-action="voice-search-open">🔎 語音查詢</button>'+
     '</div>';
+}
+function vsNorm(s){
+  return String(s||"").replace(/臺/g,"台").toLowerCase();
+}
+function vsCnMonth(s){
+  var map={"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9,"十":10,"十一":11,"十二":12};
+  if(/^\d{1,2}$/.test(s))return parseInt(s,10);
+  return map[s]||0;
+}
+function parseVoiceSearchQuery(raw){
+  var orig=String(raw||"").trim();
+  var s=orig.replace(/[。？！?!，,、；;：:「」『』""''()（）]/g," ").replace(/\s+/g," ").trim();
+  var scopeHint="",ledgerType="",dateFilter=null;
+  if(/(?:記帳|帳目|消費|花費|花了|支出|收入|開銷|進帳|入帳|花多少|多少錢)/.test(s))scopeHint="ledger";
+  if(/(?:記事|備忘|行事曆|日曆|行程|待辦|提醒)/.test(s))scopeHint=(scopeHint==="ledger"?"all":"notes");
+  if(/(?:收入|進帳|入帳)/.test(s)&&!/(?:支出|花費|花了|消費|開銷)/.test(s))ledgerType="income";
+  else if(/(?:支出|花費|花了|消費|開銷)/.test(s)&&!/(?:收入|進帳|入帳)/.test(s))ledgerType="expense";
+  var curP=parseYmd(TODAY),cy=curP[0],cm=curP[1];
+  function ymShift(delta){
+    var d=new Date(Date.UTC(cy,cm-1+delta,1));
+    return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0");
+  }
+  var m;
+  if((m=s.match(/(?:^|\s|的)?(20\d{2})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*[日號]?/))){
+    var d1=m[1]+"-"+String(+m[2]).padStart(2,"0")+"-"+String(+m[3]).padStart(2,"0");
+    dateFilter={mode:"day",val:d1,label:d1};s=s.replace(m[0]," ");
+  }else if((m=s.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*[日號]/))){
+    var md=String(+m[1]).padStart(2,"0")+"-"+String(+m[2]).padStart(2,"0");
+    dateFilter={mode:"md",val:md,label:m[1]+"月"+m[2]+"日"};s=s.replace(m[0]," ");
+  }else if((m=s.match(/(?:^|\s)(\d{1,2})\/(\d{1,2})(?=\s|$)/))){
+    var md2=String(+m[1]).padStart(2,"0")+"-"+String(+m[2]).padStart(2,"0");
+    dateFilter={mode:"md",val:md2,label:m[1]+"/"+m[2]};s=s.replace(m[0]," ");
+  }else if((m=s.match(/(20\d{2})\s*年\s*(\d{1,2}|十二|十一|[一二三四五六七八九十])\s*月/))){
+    var mm=vsCnMonth(m[2]);
+    if(mm>=1&&mm<=12){var ym1=m[1]+"-"+String(mm).padStart(2,"0");dateFilter={mode:"ym",val:ym1,label:ym1};s=s.replace(m[0]," ");}
+  }else if((m=s.match(/(?:這個月|本月)/))){
+    var ymNow=TODAY.slice(0,7);dateFilter={mode:"ym",val:ymNow,label:"本月 ("+ymNow+")"};s=s.replace(m[0]," ");
+  }else if((m=s.match(/(?:上個月|上月)/))){
+    var ymPrev=ymShift(-1);dateFilter={mode:"ym",val:ymPrev,label:"上個月 ("+ymPrev+")"};s=s.replace(m[0]," ");
+  }else if((m=s.match(/(?:下個月|下月)/))){
+    var ymNext=ymShift(1);dateFilter={mode:"ym",val:ymNext,label:"下個月 ("+ymNext+")"};s=s.replace(m[0]," ");
+  }else if((m=s.match(/(?:這週|本週|這禮拜|最近一週|近一週|近7天)/))){
+    dateFilter={mode:"range",from:addDays(TODAY,-6),to:TODAY,label:"近 7 天"};s=s.replace(m[0]," ");
+  }else if((m=s.match(/(?:今天|今日)/))){
+    dateFilter={mode:"day",val:TODAY,label:"今天 ("+TODAY+")"};s=s.replace(m[0]," ");
+  }else if((m=s.match(/(?:昨天|昨日)/))){
+    var yd=addDays(TODAY,-1);dateFilter={mode:"day",val:yd,label:"昨天 ("+yd+")"};s=s.replace(m[0]," ");
+  }else if((m=s.match(/前天/))){
+    var pd=addDays(TODAY,-2);dateFilter={mode:"day",val:pd,label:"前天 ("+pd+")"};s=s.replace(m[0]," ");
+  }else if((m=s.match(/(?:明天|明日)/))){
+    var td=addDays(TODAY,1);dateFilter={mode:"day",val:td,label:"明天 ("+td+")"};s=s.replace(m[0]," ");
+  }else if((m=s.match(/後天/))){
+    var ad=addDays(TODAY,2);dateFilter={mode:"day",val:ad,label:"後天 ("+ad+")"};s=s.replace(m[0]," ");
+  }else if((m=s.match(/(20\d{2})\s*年/))){
+    dateFilter={mode:"y",val:m[1],label:m[1]+"年"};s=s.replace(m[0]," ");
+  }else if((m=s.match(/今年/))){
+    dateFilter={mode:"y",val:String(cy),label:"今年 ("+cy+")"};s=s.replace(m[0]," ");
+  }else if((m=s.match(/去年/))){
+    dateFilter={mode:"y",val:String(cy-1),label:"去年 ("+(cy-1)+")"};s=s.replace(m[0]," ");
+  }else if((m=s.match(/明年/))){
+    dateFilter={mode:"y",val:String(cy+1),label:"明年 ("+(cy+1)+")"};s=s.replace(m[0]," ");
+  }else if((m=s.match(/(\d{1,2}|十二|十一|[一二三四五六七八九十])\s*月/))){
+    var mm2=vsCnMonth(m[1]);
+    if(mm2>=1&&mm2<=12){var ym2=cy+"-"+String(mm2).padStart(2,"0");dateFilter={mode:"ym",val:ym2,label:mm2+"月 ("+ym2+")"};s=s.replace(m[0]," ");}
+  }
+  s=s.replace(/(?:請幫我|幫我|我想|我要|給我|請問|可以|能不能|麻煩)/g," ")
+    .replace(/(?:查一下|查詢|查|找一下|找出|找|搜尋|搜索|看一下|看看|看|列出|顯示)/g," ")
+    .replace(/(?:記帳|帳目|記事|備忘|行事曆|日曆|行程|待辦|提醒|支出|收入|消費|花費|花了|開銷|進帳|入帳)/g," ")
+    .replace(/(?:的資料|的紀錄|的記錄|的明細|有多少|花多少|花了多少|多少錢|所有|全部|關於|有關|一下)/g," ")
+    .replace(/^(?:的|有|在|嗎|呢|喔|哦|吧|啊)+|(?:的|嗎|呢|喔|哦|吧|啊)+$/g,"")
+    .replace(/\s+/g," ").trim();
+  var terms=s?s.split(/\s+/).filter(function(w){return w&&w!=="的"&&w!=="跟"&&w!=="和";}):[];
+  return{raw:orig,scopeHint:scopeHint,ledgerType:ledgerType,dateFilter:dateFilter,terms:terms};
+}
+function vsDateMatch(ymd,df){
+  if(!df)return true;
+  if(!ymd)return false;
+  if(df.mode==="day")return ymd===df.val;
+  if(df.mode==="ym")return ymd.indexOf(df.val)===0;
+  if(df.mode==="y")return ymd.indexOf(df.val)===0;
+  if(df.mode==="md")return ymd.slice(5)===df.val;
+  if(df.mode==="range")return ymd>=df.from&&ymd<=df.to;
+  return true;
+}
+function vsHighlight(text,terms){
+  var safe=esc(text||"");
+  if(!terms||!terms.length)return safe;
+  terms.forEach(function(t){
+    if(!t)return;
+    var re=new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi");
+    safe=safe.replace(re,function(m){return "<mark>"+m+"</mark>";});
+  });
+  return safe;
+}
+function runVoiceSearch(raw,manualScope,savedScope){
+  var parsed=parseVoiceSearchQuery(raw);
+  var scope=manualScope?(savedScope||"all"):(parsed.scopeHint||"all");
+  var hasCond=!!(parsed.terms.length||parsed.dateFilter||parsed.ledgerType||parsed.scopeHint);
+  var ledgerRes=[],notesRes=[],expTotal=0,incTotal=0;
+  if(!hasCond)return{parsed:parsed,scope:scope,hasCond:false,ledger:[],notes:[],expTotal:0,incTotal:0};
+  var normTerms=parsed.terms.map(vsNorm);
+  if(scope==="all"||scope==="ledger"){
+    (state.ledger||[]).forEach(function(x){
+      if(!x)return;
+      if(parsed.ledgerType&&x.type!==parsed.ledgerType)return;
+      if(!vsDateMatch(x.date,parsed.dateFilter))return;
+      if(normTerms.length){
+        var hay=vsNorm((x.item||"")+" "+(x.cat||"")+" "+(x.date||"")+" "+(x.amount||"")+" "+(x.type==="income"?"收入":"支出"));
+        for(var i=0;i<normTerms.length;i++){if(hay.indexOf(normTerms[i])<0)return;}
+      }
+      ledgerRes.push(x);
+      if(x.type==="income")incTotal+=Number(x.amount)||0;
+      else expTotal+=Number(x.amount)||0;
+    });
+    ledgerRes.sort(function(a,b){return a.date>b.date?-1:a.date<b.date?1:0;});
+  }
+  if(scope==="all"||scope==="notes"){
+    var dateSet={};
+    (state.favs||[]).forEach(function(f){if(f&&f.date)dateSet[f.date]=1;});
+    Object.keys((state.sched&&state.sched.dayNotes)||{}).forEach(function(d){dateSet[d]=1;});
+    Object.keys(dateSet).sort().reverse().forEach(function(d){
+      var title=favNoteOf(d),body=dayNoteOf(d);
+      var combined=[title,body].filter(Boolean).join("\n");
+      if(!combined)return;
+      if(!vsDateMatch(d,parsed.dateFilter))return;
+      if(normTerms.length){
+        var hay=vsNorm(combined+" "+d+" "+prettyDate(d));
+        for(var i=0;i<normTerms.length;i++){if(hay.indexOf(normTerms[i])<0)return;}
+      }
+      notesRes.push({kind:"day",date:d,text:combined});
+    });
+    (state.notes||[]).forEach(function(n){
+      if(!n||!n.text)return;
+      var nd=noteOwnDate(n.text,n.created)||parseCreatedYmd(n.created)||"";
+      if(parsed.dateFilter){
+        var okD=vsDateMatch(nd,parsed.dateFilter)||vsDateMatch(parseCreatedYmd(n.created),parsed.dateFilter);
+        if(!okD){
+          var mdTxt=(parsed.dateFilter.mode==="md")?(Number(parsed.dateFilter.val.slice(0,2))+"月"+Number(parsed.dateFilter.val.slice(3))+"日"):"";
+          if(!(mdTxt&&n.text.indexOf(mdTxt)>=0))return;
+        }
+      }
+      if(normTerms.length){
+        var hay=vsNorm(n.text+" "+(n.created||"")+" "+nd);
+        for(var i=0;i<normTerms.length;i++){if(hay.indexOf(normTerms[i])<0)return;}
+      }
+      notesRes.push({kind:"note",id:n.id,date:nd||n.created||"",text:n.text});
+    });
+    notesRes.sort(function(a,b){return (a.date||"")>(b.date||"")?-1:(a.date||"")<(b.date||"")?1:0;});
+  }
+  return{parsed:parsed,scope:scope,hasCond:true,ledger:ledgerRes,notes:notesRes,expTotal:expTotal,incTotal:incTotal};
+}
+function voiceSearchResultsHtml(vs){
+  var res=runVoiceSearch(vs.q,vs.manualScope,vs.scope);
+  if(!vs.manualScope&&res.scope!==vs.scope)vs.scope=res.scope;
+  var tags=[];
+  if(res.parsed.dateFilter)tags.push('<span class="vs-tag">📅 '+esc(res.parsed.dateFilter.label)+'</span>');
+  if(res.parsed.ledgerType)tags.push('<span class="vs-tag">🏷 '+(res.parsed.ledgerType==="income"?"收入":"支出")+'</span>');
+  res.parsed.terms.forEach(function(t){tags.push('<span class="vs-tag">🔎 '+esc(t)+'</span>');});
+  if(!res.hasCond){
+    return '<p class="dim" style="margin:12px 0 4px;font-size:15px">按「🎤 語音查詢」說出關鍵字、日期或分類，例如：「<b>這個月飲食花了多少</b>」、「<b>找一下咖啡</b>」、「<b>上個月加油</b>」、「<b>生日</b>」。</p>';
+  }
+  var html=(tags.length?'<div class="vs-tags">'+tags.join("")+'</div>':"");
+  if(!res.ledger.length&&!res.notes.length){
+    return html+'<p class="dim" style="margin:12px 0 4px;font-size:16px">找不到符合「<b>'+esc(vs.q)+'</b>」的資料，試著縮短關鍵字或切換成「全部」範圍看看。</p>';
+  }
+  if(res.ledger.length){
+    var net=res.incTotal-res.expTotal;
+    html+='<div class="vs-sec-h"><span>💰 記帳結果（'+res.ledger.length+' 筆）</span></div>';
+    html+='<div class="vs-sum">'+
+      (res.expTotal?'<span class="exp">支出 '+fmtMoney(res.expTotal)+'</span>':'')+
+      (res.incTotal?'<span class="inc">收入 '+fmtMoney(res.incTotal)+'</span>':'')+
+      (res.expTotal&&res.incTotal?'<span>結餘 '+(net>=0?"+":"-")+fmtMoney(Math.abs(net))+'</span>':'')+
+      '</div>';
+    html+='<div class="vs-list">'+res.ledger.slice(0,50).map(function(x){
+      var isInc=x.type==="income";
+      return '<div class="vs-item">'+
+        '<div class="vs-item-top"><span class="vs-item-meta">'+esc(x.date)+'・'+esc(x.cat||"其他")+'</span>'+
+        '<span class="vs-item-amt '+(isInc?"inc":"exp")+'">'+(isInc?"+":"-")+fmtMoney(x.amount)+'</span></div>'+
+        '<div class="vs-item-txt">'+vsHighlight(x.item||x.cat,res.parsed.terms)+'</div>'+
+        '<div class="vs-item-btns">'+
+        '<button type="button" data-action="vs-edit-ledger" data-value="'+esc(x.id)+'">✏️ 編輯</button>'+
+        '<button type="button" data-action="vs-jump-ledger" data-date="'+esc(x.date)+'">📅 看當月</button>'+
+        '</div></div>';
+    }).join("")+(res.ledger.length>50?'<p class="small dim" style="margin:4px 0 0">僅顯示最新 50 筆，共 '+res.ledger.length+' 筆。</p>':'')+'</div>';
+  }
+  if(res.notes.length){
+    html+='<div class="vs-sec-h"><span>📝 記事結果（'+res.notes.length+' 筆）</span></div>';
+    html+='<div class="vs-list">'+res.notes.slice(0,50).map(function(n){
+      var isDay=n.kind==="day";
+      return '<div class="vs-item">'+
+        '<div class="vs-item-top"><span class="vs-item-meta">'+(isDay?'📅 '+prettyDate(n.date):'📝 記事欄'+(n.date?'・'+esc(n.date):''))+'</span></div>'+
+        '<div class="vs-item-txt">'+vsHighlight(n.text,res.parsed.terms).replace(/\n/g,"<br>")+'</div>'+
+        '<div class="vs-item-btns">'+
+        (isDay?'<button type="button" data-action="vs-open-note" data-date="'+esc(n.date)+'">👁 查看／編輯</button><button type="button" data-action="vs-jump-date" data-date="'+esc(n.date)+'">📅 跳到這天</button>':
+          '<button type="button" data-action="vs-open-note" data-value="'+esc(n.id)+'">👁 查看／編輯</button>')+
+        '</div></div>';
+    }).join("")+(res.notes.length>50?'<p class="small dim" style="margin:4px 0 0">僅顯示最新 50 筆，共 '+res.notes.length+' 筆。</p>':'')+'</div>';
+  }
+  return html;
+}
+function updateVoiceSearchResultsDom(){
+  if(!state.voiceSearch)return;
+  var box=document.getElementById("voiceSearchResults");
+  if(box)box.innerHTML=voiceSearchResultsHtml(state.voiceSearch);
+  var scopeBtns=document.querySelectorAll('#voiceSearchSheet button[data-action="vs-scope"]');
+  for(var i=0;i<scopeBtns.length;i++){
+    scopeBtns[i].setAttribute("aria-pressed",scopeBtns[i].getAttribute("data-value")===state.voiceSearch.scope?"true":"false");
+  }
+}
+function setVoiceSearchDoneStatus(q){
+  if(!state.voiceSearch)return;
+  var res=runVoiceSearch(q,state.voiceSearch.manualScope,state.voiceSearch.scope);
+  var tot=res.ledger.length+res.notes.length;
+  if(tot>0){
+    var parts=[];
+    if(res.ledger.length)parts.push(res.ledger.length+" 筆記帳");
+    if(res.notes.length)parts.push(res.notes.length+" 筆記事");
+    setVoiceStatus("voiceSearchInput","✅ 查詢完成：找到 "+parts.join("、")+"。",false);
+  }else{
+    setVoiceStatus("voiceSearchInput","找不到符合「"+String(q||"").trim()+"」的資料，可換個關鍵字再試試。",true);
+  }
+}
+function voiceSearchSheetHtml(){
+  if(!state.voiceSearch)return "";
+  var vs=state.voiceSearch;
+  var resultsHtml=voiceSearchResultsHtml(vs);
+  return '<div class="favsheet-bg" role="dialog" aria-modal="true" aria-label="語音查詢" data-backdrop="voice-search-close"><div class="favsheet" id="voiceSearchSheet">'+
+    '<h2>🔎 語音查詢記事與記帳</h2>'+
+    '<p class="dim" style="margin:0 0 8px;font-size:15px">用講的就能找記事或記帳，例如：「上個月加油花多少」、「這個月支出」、「找一下咖啡」、「媽媽生日」。</p>'+
+    '<div class="vq-chips" style="margin:0 0 8px">'+
+    '<button type="button" data-action="vs-tpl" data-tpl="這個月支出">📊 這個月支出</button>'+
+    '<button type="button" data-action="vs-tpl" data-tpl="上個月記帳">🗓 上個月記帳</button>'+
+    '<button type="button" data-action="vs-tpl" data-tpl="今天">☀️ 今天</button>'+
+    '<button type="button" data-action="vs-tpl" data-tpl="生日">🎂 生日</button>'+
+    '<button type="button" data-action="vs-tpl" data-tpl="飲食">🍜 飲食</button>'+
+    '</div>'+
+    '<input type="search" id="voiceSearchInput" maxlength="200" placeholder="按下方「🎤 語音查詢」說話，或直接打字搜尋…" value="'+esc(vs.q||"")+'" autocomplete="off">'+
+    '<div class="notebtns" style="margin-top:6px">'+
+    '<button type="button" id="voiceSearchMicBtn" class="voicebtn" data-action="voice-input" data-target="voiceSearchInput" data-label="🎤 語音查詢">🎤 語音查詢</button>'+
+    '<button type="button" class="ghost" data-action="vs-clear">清除</button>'+
+    '</div>'+
+    voiceStatusHtml("voiceSearchInput")+
+    '<div class="vs-scope">'+
+    '<button type="button" data-action="vs-scope" data-value="all" aria-pressed="'+(vs.scope==="all")+'">全部</button>'+
+    '<button type="button" data-action="vs-scope" data-value="ledger" aria-pressed="'+(vs.scope==="ledger")+'">💰 記帳</button>'+
+    '<button type="button" data-action="vs-scope" data-value="notes" aria-pressed="'+(vs.scope==="notes")+'">📝 記事</button>'+
+    '</div>'+
+    '<div id="voiceSearchResults">'+resultsHtml+'</div>'+
+    '<div class="btns"><button type="button" class="ghost" data-action="vs-close">關閉</button></div>'+
+    '</div></div>';
 }
 function ledgerVoiceSheetHtml(){
   if(!state.ledgerVoice)return "";
@@ -14994,7 +15272,7 @@ function render(){
   document.getElementById("app").innerHTML=
     saveFailHtml()+
     (state.notice&&!Object.keys(SAVE_FAIL).length?'<p class="notice" role="status">'+esc(state.notice)+(state.todoUndo&&state.todoUndo.msg===state.notice?' <button type="button" class="undobtn" data-action="todo-undo">復原</button>':'')+(state.ledgerUndo&&state.ledgerUndo.msg===state.notice?' <button type="button" class="undobtn" data-action="ledger-undo">復原</button>':'')+(state.icsGuide&&state.icsGuide.msg===state.notice?' <button type="button" class="undobtn" data-action="ics-guide-open">打不開？</button>':'')+'</p>':'')+(state.tab==="weather"?"":voiceQuickBarHtml())+body+
-    termSheetHtml()+favSheetHtml()+voiceQuickSheetHtml()+ledgerVoiceSheetHtml()+noteDetailSheetHtml()+icsGuideHtml()+photoViewerHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
+    termSheetHtml()+favSheetHtml()+voiceQuickSheetHtml()+ledgerVoiceSheetHtml()+voiceSearchSheetHtml()+noteDetailSheetHtml()+icsGuideHtml()+photoViewerHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
     '<footer><button type="button" class="notecapsule" data-action="toggle-source" aria-expanded="'+(!!state.sourceOpen)+'" aria-label="'+(state.sourceOpen?"收合資料來源":"展開資料來源")+'">ⓘ 資料來源</button>'+
     (state.sourceOpen?noteSheetHtml("toggle-source","資料來源",'<p style="margin:8px 0 0">國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示；國中小寒暑假依教育部原則推算，正式日期以官方公告為準。本工具免登入，所有記帳與記事資料僅儲存在這台裝置。</p>'):"")+
     '</footer>';
@@ -15024,6 +15302,7 @@ window.addEventListener("pagehide",collapseSchedSettings);
 document.addEventListener("compositionstart",function(e){
   if(!e.target)return;
   if(e.target.id==="ledgerSearchInput")state.ledgerComposing=true;
+  if(e.target.id==="voiceSearchInput")state.voiceSearchComposing=true;
   if(e.target.id==="ledgerInlineInput"||e.target.id==="ledgerVoiceInput")state.ledgerInputComposing=true;
 });
 document.addEventListener("compositionend",function(e){
@@ -15034,6 +15313,9 @@ document.addEventListener("compositionend",function(e){
     render();
     var el=document.getElementById("ledgerSearchInput");
     if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}
+  }else if(e.target.id==="voiceSearchInput"){
+    state.voiceSearchComposing=false;
+    if(state.voiceSearch){state.voiceSearch.q=e.target.value;updateVoiceSearchResultsDom();}
   }else if(e.target.id==="ledgerInlineInput"||e.target.id==="ledgerVoiceInput"){
     state.ledgerInputComposing=false;
     if(e.target.id==="ledgerVoiceInput"&&state.ledgerVoice)state.ledgerVoice.text=e.target.value;
@@ -15058,6 +15340,10 @@ document.addEventListener("input",function(e){
   }
   else if(t.id==="lfAmount")state.ledgerForm.amount=t.value;
   else if(t.id==="lfItem")state.ledgerForm.item=t.value;
+  else if(t.id==="voiceSearchInput"&&state.voiceSearch){
+    state.voiceSearch.q=t.value;
+    if(!state.voiceSearchComposing)updateVoiceSearchResultsDom();
+  }
   else if(t.id==="ledgerSearchInput"){
     state.ledgerSearch=t.value;
     if(!state.ledgerComposing){
@@ -15105,6 +15391,7 @@ document.addEventListener("click",function(e){
     var bd=e.target&&e.target.getAttribute&&e.target.getAttribute("data-backdrop");
     if(bd==="photo-view-close"){state.viewPhotoId="";render();}
     else if(bd==="note-detail-close"){state.noteDetail=null;render();}
+    else if(bd==="voice-search-close"){if(voiceRec)stopVoiceInput();state.voiceSearch=null;render();}
     else if(bd==="sched-day-cancel"){if(!okToLeave())return;if(voiceRec)stopVoiceInput();state.schedDay=null;state.schedNoteDraft=null;state.schedPhotoDraft=null;render();}
     return;
   }
@@ -15365,6 +15652,61 @@ document.addEventListener("click",function(e){
     setTimeout(function(){URL.revokeObjectURL(curl);},1000);
     state.notice="已下載本月記帳明細："+cfname+"（可用 Excel 開啟）";
     render();return;
+  }
+  if(a==="voice-search-open"){
+    state.voiceSearch={q:"",scope:"all",manualScope:false};
+    state.notice="";
+    render();
+    var vsBtn=document.getElementById("voiceSearchMicBtn");
+    if(vsBtn)toggleVoiceInput("voiceSearchInput",vsBtn);
+    return;
+  }
+  if(a==="vs-close"){state.voiceSearch=null;render();return;}
+  if(a==="vs-clear"&&state.voiceSearch){
+    state.voiceSearch.q="";state.voiceSearch.manualScope=false;state.voiceSearch.scope="all";
+    var vsi=document.getElementById("voiceSearchInput");if(vsi){vsi.value="";try{vsi.focus();}catch(err){}}
+    setVoiceStatus("voiceSearchInput","",false);
+    updateVoiceSearchResultsDom();
+    return;
+  }
+  if(a==="vs-scope"&&state.voiceSearch){
+    state.voiceSearch.scope=val||"all";state.voiceSearch.manualScope=true;
+    updateVoiceSearchResultsDom();
+    return;
+  }
+  if(a==="vs-tpl"&&state.voiceSearch){
+    var vtpl=btn.getAttribute("data-tpl")||"";
+    state.voiceSearch.q=vtpl;state.voiceSearch.manualScope=false;
+    var vsi2=document.getElementById("voiceSearchInput");if(vsi2)vsi2.value=vtpl;
+    updateVoiceSearchResultsDom();
+    setVoiceSearchDoneStatus(vtpl);
+    return;
+  }
+  if(a==="vs-edit-ledger"){
+    state.voiceSearch=null;
+    var vlg=null;state.ledger.forEach(function(x){if(x.id===val)vlg=x;});
+    if(vlg){
+      state.ledgerVoice={id:vlg.id,type:vlg.type||"expense",date:vlg.date,cat:vlg.cat,amount:String(vlg.amount),item:vlg.item||"",text:"",manualDate:true,manualType:true,manualCat:true};
+    }
+    render();return;
+  }
+  if(a==="vs-jump-ledger"&&date){
+    state.voiceSearch=null;
+    var lp=parseYmd(date);
+    state.tab="ledger";state.ledgerView={y:lp[0],m:lp[1]};state.ledgerFilterType="all";state.ledgerFilterCat="";state.ledgerSearch="";
+    render();scrollPageTop();return;
+  }
+  if(a==="vs-open-note"){
+    state.voiceSearch=null;
+    if(val){state.noteDetail={date:"",noteId:val};}
+    else if(date){state.noteDetail={date:date,noteId:""};}
+    render();return;
+  }
+  if(a==="vs-jump-date"&&date){
+    state.voiceSearch=null;
+    var dp=parseYmd(date);
+    state.tab="cal";state.selected=date;state.calView={y:dp[0],m:dp[1]};
+    render();scrollPageTop();return;
   }
   if(a==="voice-quick-open"){
     var jumpToNotes=(state.tab!=="notes");
