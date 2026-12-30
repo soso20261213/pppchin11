@@ -991,7 +991,7 @@ function xianSha256(input){
 </script>
 
 <header>
-  <div class="header-top"><div class="ht-left"><img class="ht-icon" src="icon-192-v6.png" alt="錢用不丸"><span class="ht-title">錢用不丸</span><span class="ht-ver">v40</span><img class="ht-dogs" src="dogs-header.png?v=2" alt="三隻狗狗"></div></div>
+  <div class="header-top"><div class="ht-left"><img class="ht-icon" src="icon-192-v6.png" alt="錢用不丸"><span class="ht-title">錢用不丸</span><span class="ht-ver">v41</span><img class="ht-dogs" src="dogs-header.png?v=2" alt="三隻狗狗"></div></div>
   <nav aria-label="主要功能" id="tabs"></nav>
   <div id="wxWeatherSide" class="wx-side" aria-label="天氣選單"></div>
   <div class="ht-actions"><button type="button" class="ht-btn" data-action="export-ics" title="匯出或分享 Google 日曆 (.ics)">📅 日曆</button><button type="button" class="ht-btn ht-btn-primary" data-action="export-backup">📤 匯出</button><label class="ht-btn">📥 匯入<input type="file" id="topBackupFileInput" accept=".json,application/json" style="display:none"></label></div>
@@ -11362,23 +11362,14 @@ function runVoiceSearch(raw){
 }
 function voiceSearchResultsHtml(vs){
   var res=runVoiceSearch(vs.q);
-  var tags=[];
-  if(res.parsed.dateFilter)tags.push('<span class="vs-tag">📅 '+esc(res.parsed.dateFilter.label)+'</span>');
-  res.parsed.terms.forEach(function(t){tags.push('<span class="vs-tag">🔎 '+esc(t)+'</span>');});
-  if(!res.hasCond){
-    return '<p class="dim" style="margin:12px 0 4px;font-size:15px">直接說出數字、關鍵字或日期，<b>記帳與記事會全部一起找出來</b>，例如：「<b>300</b>」、「<b>咖啡</b>」、「<b>上個月</b>」、「<b>生日</b>」。</p>';
-  }
-  var html=(tags.length?'<div class="vs-tags">'+tags.join("")+'</div>':"");
+  if(!res.hasCond)return "";
   if(!res.items.length){
-    return html+'<p class="dim" style="margin:12px 0 4px;font-size:16px">找不到符合「<b>'+esc(vs.q)+'</b>」的資料，試著換個簡短關鍵字看看。</p>';
+    return '<p class="dim" style="margin:10px 0 4px;font-size:16px">找不到符合「<b>'+esc(vs.q)+'</b>」的資料。</p>';
   }
-  var sumParts=['<span>共 '+res.items.length+' 筆</span>'];
-  if(res.ledgerCnt){
-    if(res.expTotal)sumParts.push('<span class="exp">支出 '+fmtMoney(res.expTotal)+'</span>');
-    if(res.incTotal)sumParts.push('<span class="inc">收入 '+fmtMoney(res.incTotal)+'</span>');
-  }
+  var sumParts=[];
   if(res.notesCnt)sumParts.push('<span>記事 '+res.notesCnt+' 筆</span>');
-  html+='<div class="vs-sum">'+sumParts.join("")+'</div>';
+  if(res.ledgerCnt)sumParts.push('<span>記帳 '+res.ledgerCnt+' 筆</span>');
+  var html='<div class="vs-sum">'+sumParts.join("")+'</div>';
   html+='<div class="vs-list">'+res.items.slice(0,80).map(function(it){
     if(it.kind==="ledger"){
       var x=it.entry,isInc=x.type==="income";
@@ -11393,7 +11384,7 @@ function voiceSearchResultsHtml(vs){
     }
     var isDay=it.kind==="day";
     return '<div class="vs-item">'+
-      '<div class="vs-item-top"><span class="vs-item-meta">'+(isDay?'📅 日期記事・'+prettyDate(it.date):'📝 記事欄'+(it.date?'・'+esc(it.date):''))+'</span></div>'+
+      '<div class="vs-item-top"><span class="vs-item-meta">'+(isDay?'📅 '+prettyDate(it.date):'📝 記事'+(it.date?'・'+esc(it.date):''))+'</span></div>'+
       '<div class="vs-item-txt">'+vsHighlight(it.text,res.parsed.terms).replace(/\n/g,"<br>")+'</div>'+
       '<div class="vs-item-btns">'+
       (isDay?'<button type="button" data-action="vs-open-note" data-date="'+esc(it.date)+'">👁 查看／編輯</button><button type="button" data-action="vs-jump-date" data-date="'+esc(it.date)+'">📅 跳到這天</button>':
@@ -11412,11 +11403,11 @@ function setVoiceSearchDoneStatus(q){
   var res=runVoiceSearch(q);
   if(res.items.length>0){
     var parts=[];
-    if(res.ledgerCnt)parts.push(res.ledgerCnt+" 筆記帳");
-    if(res.notesCnt)parts.push(res.notesCnt+" 筆記事");
-    setVoiceStatus("voiceSearchInput","✅ 找到共 "+res.items.length+" 筆（"+parts.join("、")+"）。",false);
+    if(res.notesCnt)parts.push("記事 "+res.notesCnt+" 筆");
+    if(res.ledgerCnt)parts.push("記帳 "+res.ledgerCnt+" 筆");
+    setVoiceStatus("voiceSearchInput",parts.join("、"),false);
   }else{
-    setVoiceStatus("voiceSearchInput","找不到符合「"+String(q||"").trim()+"」的資料，可換個關鍵字再試試。",true);
+    setVoiceStatus("voiceSearchInput","找不到符合「"+String(q||"").trim()+"」的資料。",true);
   }
 }
 function voiceSearchSheetHtml(){
@@ -11424,16 +11415,8 @@ function voiceSearchSheetHtml(){
   var vs=state.voiceSearch;
   var resultsHtml=voiceSearchResultsHtml(vs);
   return '<div class="favsheet-bg" role="dialog" aria-modal="true" aria-label="語音查詢" data-backdrop="voice-search-close"><div class="favsheet" id="voiceSearchSheet">'+
-    '<h2>🔎 語音查詢（全部搜尋）</h2>'+
-    '<p class="dim" style="margin:0 0 8px;font-size:15px">記帳、記事、電話號碼一次全部查出來！例如講「300」、「咖啡」、「上個月」、「生日」。</p>'+
-    '<div class="vq-chips" style="margin:0 0 8px">'+
-    '<button type="button" data-action="vs-tpl" data-tpl="這個月">📊 這個月</button>'+
-    '<button type="button" data-action="vs-tpl" data-tpl="上個月">🗓 上個月</button>'+
-    '<button type="button" data-action="vs-tpl" data-tpl="今天">☀️ 今天</button>'+
-    '<button type="button" data-action="vs-tpl" data-tpl="生日">🎂 生日</button>'+
-    '<button type="button" data-action="vs-tpl" data-tpl="飲食">🍜 飲食</button>'+
-    '</div>'+
-    '<input type="search" id="voiceSearchInput" maxlength="200" placeholder="按下方「🎤 語音查詢」說話，或直接打字搜尋…" value="'+esc(vs.q||"")+'" autocomplete="off">'+
+    '<h2>🔎 語音查詢</h2>'+
+    '<input type="search" id="voiceSearchInput" maxlength="200" placeholder="語音或打字查詢…" value="'+esc(vs.q||"")+'" autocomplete="off">'+
     '<div class="notebtns" style="margin-top:6px">'+
     '<button type="button" id="voiceSearchMicBtn" class="voicebtn" data-action="voice-input" data-target="voiceSearchInput" data-label="🎤 語音查詢">🎤 語音查詢</button>'+
     '<button type="button" class="ghost" data-action="vs-clear">清除</button>'+
